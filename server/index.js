@@ -4,6 +4,7 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { dailyGames, playableGames } from "./data.js";
+const OPENING_ARCHIVE_PATH = path.join(__dirname, "opening-archive.json");
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,6 +23,10 @@ app.use(express.static(path.join(__dirname, "../client")));
 app.use("/images", express.static(path.join(__dirname, "images")));
 
 app.set("trust proxy", 1);
+
+// Serve openings
+app.use("/openings", express.static(path.join(__dirname, "openings")));
+
 
 // Read archive.json safely
 async function readArchive() {
@@ -85,6 +90,108 @@ async function ensureYesterdaysDailyArchived() {
 
   return archiveWriteLock;
 }
+
+import { dailyGames, playableGames, dailyOpenings, playableOpenings } from "./data.js";
+
+function getTodaysOpening() {
+  const today = new Date();
+  const index = ((dayIndexFor(today) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
+  return dailyOpenings[index];
+}
+
+function getYesterdaysOpening() {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const index = ((dayIndexFor(yesterday) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
+  return dailyOpenings[index];
+}
+
+async function readOpeningArchive() {
+  try {
+    const raw = await fs.readFile(OPENING_ARCHIVE_PATH, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeOpeningArchive(list) {
+  await fs.writeFile(OPENING_ARCHIVE_PATH, JSON.stringify(list, null, 2), "utf8");
+}
+
+let openingArchiveWriteLock = Promise.resolve();
+
+async function ensureYesterdaysOpeningArchived() {
+  openingArchiveWriteLock = openingArchiveWriteLock.then(async () => {
+    const yesterday = getYesterdaysOpening();
+    const archive = await readOpeningArchive();
+
+    const exists = archive.some(g => String(g.id) === String(yesterday.id));
+    if (!exists) {
+      archive.push(yesterday);
+      await writeOpeningArchive(archive);
+    }
+  });
+
+  return openingArchiveWriteLock;
+}
+
+app.get("/api/opening/daily", async (req, res) => {
+  await ensureYesterdaysOpeningArchived();
+
+  const game = getTodaysOpening();
+  res.json({
+    clipId: game.id,
+    audioUrl: `${baseUrl(req)}${game.audioUrl}`,
+    maxGuesses: game.stages.length - 1,
+    answer: game.answer,
+    stages: game.stages
+  });
+});
+
+app.get("/api/opening/playable", async (req, res) => {
+  await ensureYesterdaysOpeningArchived();
+
+  const today = getTodaysOpening();
+  const archive = await readOpeningArchive();
+
+  const combined = [...playableOpenings, ...archive].filter(
+    g => String(g.id) !== String(today.id)
+  );
+
+  const seen = new Set();
+  const unique = combined.filter(g => {
+    const key = String(g.id);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  res.json(unique.map(g => ({
+    id: g.id,
+    imageUrl: `${baseUrl(req)}${(g.imageUrl || "/images/opening-default.jpg")}`
+  })));
+});
+
+app.get("/api/opening/playable/:id", async (req, res) => {
+  await ensureYesterdaysOpeningArchived();
+
+  const archive = await readOpeningArchive();
+  const combined = [...playableOpenings, ...archive];
+
+  const game = combined.find(g => String(g.id) === String(req.params.id));
+  if (!game) return res.status(404).json({ error: "Opening not found" });
+
+  res.json({
+    clipId: game.id,
+    audioUrl: `${baseUrl(req)}${game.audioUrl}`,
+    maxGuesses: game.stages.length - 1,
+    answer: game.answer,
+    stages: game.stages
+  });
+});
+
 
 // API: daily game
 app.get("/api/game/daily", async (req, res) => {
@@ -154,6 +261,37 @@ app.get("/api/game/playable/:id", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 
+app.post("/api/opening/guess", async (req, res) => {
+  const { guess, guesses, mode, gameId } = req.body; // mode is "daily"|"playable" like your frame code
+
+  if (typeof guess !== "string") return res.status(400).json({ error: "Missing guess" });
+  if (typeof guesses !== "number") return res.status(400).json({ error: "Missing guesses number" });
+
+  let game;
+
+  if (mode === "daily") {
+    game = getTodaysOpening();
+  } else if (mode === "playable") {
+    await ensureYesterdaysOpeningArchived();
+    const archive = await readOpeningArchive();
+    const combined = [...playableOpenings, ...archive];
+    game = combined.find(g => String(g.id) === String(gameId));
+  } else {
+    return res.status(400).json({ error: "Invalid mode" });
+  }
+
+  if (!game) return res.status(404).json({ error: "Opening not found" });
+
+  const normalized = guess.toLowerCase().trim();
+  const correct = Array.isArray(game.aliases) && game.aliases.includes(normalized);
+
+  if (correct) return res.json({ correct: true, answer: game.answer });
+
+  return res.json({
+    correct: false,
+    revealStage: Math.min(guesses + 1, game.stages.length - 1)
+  });
+});
 
 app.post("/api/guess", async (req, res) => {
   const { guess, guesses, mode, gameId } = req.body;

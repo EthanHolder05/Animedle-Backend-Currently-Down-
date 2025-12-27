@@ -1,3 +1,46 @@
+export const dailyOpenings = [
+  {
+    id: 1,
+    answer: "Darling in the Franxx",
+    aliases: ["darling in the franxx", "ditf"],
+    audioUrl: "/openings/ditf-op1.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/opening-thumb-ditf.jpg"
+  }
+];
+
+export const playableOpenings = [
+  {
+    id: 201,
+    answer: "Jojo's Bizarre Adventure",
+    aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
+    audioUrl: "/openings/jjba-op1.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    imageUrl: "/images/opening-thumb-jjba.jpg"
+  }
+];
+
+
+
+
+
+
+
+
+
 export const dailyGames = [
   {
     id: 1,

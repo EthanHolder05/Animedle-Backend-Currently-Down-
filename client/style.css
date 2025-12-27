@@ -27,6 +27,43 @@
    =============================== */
 *{ box-sizing: border-box; }
 
+/* ===============================
+   Shared Buttons
+   =============================== */
+.btn{
+  appearance:none;
+  border:0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+
+.btn:active{ transform: translateY(0px) scale(.99); }
+.btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+
+.btn-primary{
+  color: #05070d;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
+}
+
+.btn-ghost{
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+.btn:disabled{
+  opacity: .6;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+
 body{
   margin:0;
   min-height:100vh;
@@ -47,7 +84,7 @@ body{
     linear-gradient(180deg, var(--bg0), var(--bg1));
 }
 
-/* Subtle cursed motion overlay */
+/* Subtle motion overlay */
 body::after{
   content:"";
   position: fixed;
@@ -88,13 +125,94 @@ h2{
   letter-spacing: .2px;
 }
 
-/* Reusable “panel” look */
+/* Reusable panel look */
 .panel{
   background: linear-gradient(180deg, var(--panelA), var(--panelB));
   border: 1px solid rgba(122,108,255,.18);
   border-radius: 22px;
   box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
+}
+
+/* ===============================
+   Shared Buttons + Inputs
+   =============================== */
+.btn{
+  appearance:none;
+  border:0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  user-select: none;
+}
+
+.btn:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn:active{
+  transform: translateY(0px) scale(.99);
+}
+
+.btn:disabled{
+  opacity: .6;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+.btn-primary{
+  color: #05070d;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
+  min-width: 92px;
+}
+
+.btn-ghost{
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+.text-input{
+  width: min(520px, 100%);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(122,108,255,.35);
+  background: rgba(5,7,13,.55);
+  color: var(--text);
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  font-weight: 650;
+}
+
+.text-input::placeholder{ color: rgba(233,237,255,.55); }
+
+.text-input:focus{
+  border-color: rgba(77,217,255,.65);
+  box-shadow: 0 0 0 4px rgba(77,217,255,.18);
+}
+
+/* Backward compatibility if you still use ghost-btn */
+.ghost-btn{
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .15s ease, filter .15s ease;
+  justify-self: start;
+  font-weight: 800;
+}
+.ghost-btn:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.04);
 }
 
 /* ===============================
@@ -167,26 +285,11 @@ h2{
   text-align: center;
 }
 
-.ghost-btn{
-  appearance: none;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.04);
-  color: var(--text);
-  padding: 10px 12px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: transform .15s ease, filter .15s ease;
-  justify-self: start;
-}
-.ghost-btn:hover{
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-}
-
 /* ===============================
    Hub + playable list
    =============================== */
-#hub{
+#hub,
+#opening-hub{
   width: min(980px, 100%);
   display:flex;
   flex-direction: column;
@@ -200,25 +303,6 @@ h2{
   box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
 }
-
-#daily-btn{
-  appearance:none;
-  border: 0;
-  padding: 14px 22px;
-  border-radius: 14px;
-  font-weight: 900;
-  font-size: 16px;
-  color: #05070d;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
-  cursor:pointer;
-  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
-}
-#daily-btn:hover{
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-}
-#daily-btn:active{ transform: translateY(0px) scale(.99); }
 
 .playable-container{
   width:100%;
@@ -254,6 +338,10 @@ h2{
   object-fit: cover;
   filter: blur(12px) brightness(.70) saturate(.85);
   transform: scale(1.06);
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: none; /* important: clicks go to button reliably */
 }
 
 .playable-badge{
@@ -286,9 +374,10 @@ h2{
 }
 
 /* ===============================
-   Game card
+   Game cards
    =============================== */
-#game-card{
+#game-card,
+#opening-game-card{
   width: min(720px, 100%);
   padding: 26px;
   text-align:center;
@@ -301,9 +390,9 @@ h2{
   backdrop-filter: blur(10px);
 }
 
+/* Frame image container */
 #image-container{
   width: 100%;
-  background: radial-gradient(circle at 50% 45%, rgba(122,108,255,.18), transparent 60%), rgba(0,0,0,.25);
   aspect-ratio: 16 / 9;
   max-height: min(360px, 52vh);
   margin: 10px auto 18px;
@@ -314,8 +403,12 @@ h2{
   align-items:center;
   justify-content:center;
   border: 1px solid rgba(255,255,255,.08);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(122,108,255,.18), transparent 60%),
+    rgba(0,0,0,.25);
 }
 
+/* ===== FLASH-FREE IMAGE LOADING SYSTEM ===== */
 #frame{
   width: 100%;
   height: 100%;
@@ -324,16 +417,17 @@ h2{
   display: block;
 
   opacity: 0; /* hidden by default */
-  transition: clip-path .35s ease, opacity .15s ease;
+  transition: clip-path .35s ease, -webkit-clip-path .35s ease, opacity .15s ease;
 }
 
+/* show only when safe */
 #frame.ready{
-  opacity: 1; /* only visible when JS says it's safe */
+  opacity: 1;
 }
 
-/* While swapping to a new image: no clip-path animation */
+/* disable clip-path animation during swaps */
 #frame.no-clip-anim{
-  transition: opacity .15s ease; /* clip-path won't animate */
+  transition: opacity .15s ease;
 }
 
 /* Controls row */
@@ -346,7 +440,9 @@ h2{
   margin-top: 4px;
 }
 
-#guess{
+/* If you haven't added class="text-input" yet, keep old id styling as backup */
+#guess, #opening-guess{
+  /* fallback to match .text-input */
   width: min(520px, 100%);
   padding: 12px 14px;
   border-radius: 12px;
@@ -355,53 +451,22 @@ h2{
   color: var(--text);
   outline: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  font-weight: 650;
 }
-#guess::placeholder{ color: rgba(233,237,255,.55); }
-#guess:focus{
+#guess::placeholder, #opening-guess::placeholder{ color: rgba(233,237,255,.55); }
+#guess:focus, #opening-guess:focus{
   border-color: rgba(77,217,255,.65);
   box-shadow: 0 0 0 4px rgba(77,217,255,.18);
 }
 
-#submit, #skip{
-  appearance:none;
-  border:0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: 900;
-  color: #05070d;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  cursor:pointer;
-  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
-  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
-  min-width: 92px;
-}
-#submit:hover, #skip:hover{
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-}
-#submit:active, #skip:active{ transform: translateY(0px) scale(.99); }
-
-#status{
+#status,
+#opening-status,
+#opening-result{
   margin: 14px 0 10px;
   min-height: 22px;
   color: var(--muted);
   font-weight: 700;
 }
-
-#back-btn{
-  appearance:none;
-  border: 0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: 800;
-  color: var(--text);
-  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-  border: 1px solid rgba(255,255,255,.12);
-  cursor:pointer;
-  transition: transform .15s ease, filter .15s ease;
-}
-#back-btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
-#back-btn:active{ transform: translateY(0px) scale(.99); }
 
 /* Animations */
 @keyframes shake{
@@ -496,16 +561,16 @@ h2{
    Mobile tweaks
    =============================== */
 @media (max-width: 520px){
-  #hub{ padding: 16px; }
-  #game-card{ padding: 16px; }
+  #hub, #opening-hub{ padding: 16px; }
+  #game-card, #opening-game-card{ padding: 16px; }
 
   .controls{ gap: 10px; }
 
-  #submit, #skip{
+  .btn-primary{
     flex: 1;
   }
 
-  #guess{
+  .text-input{
     flex: 1 1 100%;
   }
 
@@ -518,9 +583,9 @@ h2{
     height: 88px;
   }
 }
-/* Anti-cheese: disable selection & dragging */
-#frame,
-.playable-thumb {
+
+/* Anti-cheese: disable selection & dragging (frame stays interactive if you want) */
+#frame{
   user-select: none;
   -webkit-user-drag: none;
   -webkit-touch-callout: none;

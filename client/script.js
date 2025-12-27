@@ -10,6 +10,16 @@ let currentMode = "daily";      // "daily" | "playable"
 let currentGameId = null;       // playable id
 let currentFrameId = null;      // frameId returned from server (daily + playable)
 
+let openingGuesses = 0;
+let openingStages = [];      // e.g. [{ start:0, end:1 }, { start:0, end:3 }, ...]
+let openingAnswer = "";
+let openingMaxGuesses = 4;
+
+let openingMode = "daily";   // "daily" | "playable"
+let openingGameId = null;
+let openingClipId = null;    // server id for the opening clip
+
+
 const serverURL = "https://api.animehubdle.com"; 
 /***********************
  * DOM
@@ -33,6 +43,35 @@ const backBtn = document.getElementById("back-btn");
 
 const fxWin = document.getElementById("fx-win");
 const fxLose = document.getElementById("fx-lose");
+
+const openOpeningBtn = document.getElementById("open-anime-opening");
+const openingView = document.getElementById("anime-opening");
+const openingBackToMenuBtn = document.getElementById("opening-back-to-menu");
+
+const openingHub = document.getElementById("opening-hub");
+const openingDailyBtn = document.getElementById("opening-daily-btn");
+const openingPlayableList = document.getElementById("opening-playable-list");
+
+const openingGameCard = document.getElementById("opening-game-card");
+const openingAudio = document.getElementById("opening-audio");
+const openingPlayBtn = document.getElementById("opening-play");
+const openingReplayBtn = document.getElementById("opening-replay");
+
+const openingInput = document.getElementById("opening-guess");
+const openingSubmitBtn = document.getElementById("opening-submit");
+const openingSkipBtn = document.getElementById("opening-skip");
+const openingBackBtn = document.getElementById("opening-back-btn");
+
+const openingStatus = document.getElementById("opening-status");
+const openingResult = document.getElementById("opening-result");
+
+
+
+
+
+
+
+
 document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
 });
@@ -443,6 +482,295 @@ skipBtn.onclick = () => {
 
   loadPlayableList();
 };
+
+// ANIME OPENING STUFF
+
+openOpeningBtn.onclick = () => {
+  menu.style.display = "none";
+  openingView.style.display = "block";
+  openingHub.style.display = "flex";
+  openingGameCard.style.display = "none";
+  loadOpeningPlayableList();
+};
+
+openingBackToMenuBtn.onclick = () => {
+  openingView.style.display = "none";
+  menu.style.display = "block";
+  openingHub.style.display = "flex";
+  openingGameCard.style.display = "none";
+  stopOpeningAudio();
+};
+
+openingDailyBtn.onclick = () => startOpeningGame("daily");
+
+openingBackBtn.onclick = () => {
+  openingGameCard.style.display = "none";
+  openingHub.style.display = "flex";
+  stopOpeningAudio();
+
+  openingResult.textContent = "";
+  openingStatus.textContent = "";
+  openingInput.value = "";
+  openingInput.disabled = false;
+  openingSubmitBtn.disabled = false;
+  openingSkipBtn.disabled = false;
+
+  loadOpeningPlayableList();
+};
+
+function stopOpeningAudio() {
+  if (!openingAudio) return;
+  openingAudio.pause();
+  openingAudio.currentTime = 0;
+}
+
+function playOpeningSnippet(stageIndex) {
+  const stage = openingStages[Math.min(stageIndex, openingStages.length - 1)];
+  if (!stage) return;
+
+  // Seek to start and play; stop at end
+  openingAudio.currentTime = stage.start;
+
+  const endTime = stage.end;
+  const onTimeUpdate = () => {
+    if (openingAudio.currentTime >= endTime) {
+      openingAudio.pause();
+      openingAudio.removeEventListener("timeupdate", onTimeUpdate);
+    }
+  };
+
+  openingAudio.addEventListener("timeupdate", onTimeUpdate);
+  openingAudio.play().catch(err => {
+    console.error("Audio play blocked:", err);
+    openingStatus.textContent = "Tap Play again (browser blocked playback).";
+  });
+}
+
+openingPlayBtn.onclick = () => {
+  // play current unlocked stage
+  const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+  const saved = getGameState("opening_" + openingMode, stateKey);
+  const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
+  playOpeningSnippet(revealIndex);
+};
+
+openingReplayBtn.onclick = () => openingPlayBtn.onclick();
+
+function loadOpeningPlayableList() {
+  fetch(`${serverURL}/api/opening/playable`)
+    .then(res => res.json())
+    .then(games => {
+      openingPlayableList.innerHTML = "";
+
+      games.forEach(g => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "playable-card";
+        card.onclick = () => startOpeningGame(g.id);
+
+        // You can keep using a blurred thumb, or use a generic icon image.
+        const img = document.createElement("img");
+        img.src = g.imageUrl;           // or a generic "music note" image
+        img.className = "playable-thumb";
+        img.alt = "Mystery opening";
+
+        const badge = document.createElement("div");
+        badge.className = "playable-badge";
+        badge.textContent = "?";
+
+        const saved = getGameState("opening_playable", g.id);
+        if (saved && saved.ended) {
+          card.classList.add("completed");
+          badge.textContent = "";
+        }
+
+        card.appendChild(img);
+        card.appendChild(badge);
+        openingPlayableList.appendChild(card);
+      });
+    })
+    .catch(err => console.error("Failed to load opening list:", err));
+}
+
+function startOpeningGame(id) {
+  openingHub.style.display = "none";
+  openingGameCard.style.display = "block";
+  stopOpeningAudio();
+
+  if (id === "daily") {
+    openingMode = "daily";
+    openingGameId = null;
+  } else {
+    openingMode = "playable";
+    openingGameId = id;
+  }
+
+  // Reset UI
+  openingResult.textContent = "";
+  openingStatus.textContent = "";
+  openingInput.value = "";
+  openingInput.disabled = false;
+  openingSubmitBtn.disabled = false;
+  openingSkipBtn.disabled = false;
+
+  const url =
+    id === "daily"
+      ? `${serverURL}/api/opening/daily`
+      : `${serverURL}/api/opening/playable/${id}`;
+
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      openingClipId = data.clipId;
+      openingAnswer = data.answer;
+      openingStages = data.stages;  // [{start,end},...]
+      openingMaxGuesses = openingStages.length - 1;
+
+      // Load audio
+      openingAudio.src = data.audioUrl;
+      openingAudio.load();
+
+      const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+      const saved = getGameState("opening_" + openingMode, stateKey);
+
+      const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
+      openingGuesses = saved ? (saved.guesses ?? 0) : 0;
+
+      if (saved && saved.ended) {
+        openingInput.disabled = true;
+        openingSubmitBtn.disabled = true;
+        openingSkipBtn.disabled = true;
+
+        if (saved.won) {
+          openingResult.textContent = `Correct! ${openingAnswer}`;
+        } else {
+          openingResult.textContent = `Game over! The answer was: ${openingAnswer}`;
+        }
+      } else {
+        const stage = openingStages[Math.min(revealIndex, openingStages.length - 1)];
+        openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Guesses: ${openingGuesses}/${openingMaxGuesses}`;
+      }
+    })
+    .catch(err => {
+      console.error("Failed to start opening game:", err);
+      openingResult.textContent = "Error loading opening game.";
+    });
+}
+
+// GUESS/SKIP HANDLING
+
+openingSubmitBtn.onclick = () => {
+  if (openingInput.disabled || openingSubmitBtn.disabled) return;
+
+  const guess = openingInput.value.trim();
+  if (!guess) return;
+  if (openingGuesses >= openingMaxGuesses) return;
+
+  fetch(`${serverURL}/api/opening/guess`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+  guess,
+  guesses: openingGuesses,
+  mode: openingMode,          // "daily" or "playable"
+  gameId: openingGameId       // null for daily, id for playable
+})
+  })
+    .then(res => res.json())
+    .then(data => {
+      const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+
+      if (data.correct) {
+        openingResult.textContent = `Correct! ${openingAnswer}`;
+        openingInput.disabled = true;
+        openingSubmitBtn.disabled = true;
+        openingSkipBtn.disabled = true;
+
+        setGameState("opening_" + openingMode, stateKey, {
+          guesses: openingGuesses,
+          revealIndex: openingStages.length - 1,
+          ended: true,
+          won: true
+        });
+
+        if (fxWin) { fxWin.classList.remove("active"); void fxWin.offsetWidth; fxWin.classList.add("active"); }
+
+        loadOpeningPlayableList();
+        openingInput.value = "";
+        return;
+      }
+
+      openingGuesses++;
+      const revealIndex = data.revealStage; // server decides next stage
+      const stage = openingStages[Math.min(revealIndex, openingStages.length - 1)];
+
+      const ended = (revealIndex === openingStages.length - 1);
+      if (ended) {
+        openingResult.textContent = `Game over! The answer was: ${openingAnswer}`;
+        openingInput.disabled = true;
+        openingSubmitBtn.disabled = true;
+        openingSkipBtn.disabled = true;
+        if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
+
+      } else {
+        openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Wrong (${openingGuesses}/${openingMaxGuesses})`;
+      }
+
+      setGameState("opening_" + openingMode, stateKey, {
+        guesses: openingGuesses,
+        revealIndex,
+        ended,
+        won: false
+      });
+
+      loadOpeningPlayableList();
+      openingInput.value = "";
+    })
+    .catch(err => {
+      console.error("Opening guess failed:", err);
+      openingResult.textContent = "Server error.";
+    });
+};
+
+openingSkipBtn.onclick = () => {
+  if (openingSkipBtn.disabled || openingInput.disabled) return;
+  if (openingGuesses >= openingMaxGuesses) return;
+
+  openingGuesses++;
+  const revealIndex = Math.min(openingGuesses, openingStages.length - 1);
+  const stage = openingStages[revealIndex];
+
+  const ended = (revealIndex === openingStages.length - 1);
+  if (ended) {
+    openingResult.textContent = `Game over! The answer was: ${openingAnswer}`;
+    openingInput.disabled = true;
+    openingSubmitBtn.disabled = true;
+    openingSkipBtn.disabled = true;
+    if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
+
+  } else {
+    openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Skipped (${openingGuesses}/${openingMaxGuesses})`;
+  }
+
+  const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+
+  setGameState("opening_" + openingMode, stateKey, {
+    guesses: openingGuesses,
+    revealIndex,
+    ended,
+    won: false
+  });
+
+  loadOpeningPlayableList();
+};
+
+openingInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    openingSubmitBtn.click();
+  }
+});
+
 
 /***********************
  * Initial view
