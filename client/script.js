@@ -10,7 +10,7 @@ let currentMode = "daily";      // "daily" | "playable"
 let currentGameId = null;       // playable id
 let currentFrameId = null;      // frameId returned from server (daily + playable)
 
-const serverURL = ""; 
+const serverURL = "https://animedle-1ee1.onrender.com"; 
 /***********************
  * DOM
  ***********************/
