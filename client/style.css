@@ -327,7 +327,7 @@ h2{
   opacity: 0;
 
   /* JS will set the clip-path before src */
-  clip-path: inset(30% 30% 30% 30%);
+  clip-path: inset(40% 40% 40% 40%);
 
   will-change: opacity, clip-path;
   transition: clip-path .35s ease, opacity .15s ease;
@@ -336,8 +336,18 @@ h2{
   background: rgba(0,0,0,.15);
 }
 
-#frame.ready{
+#frame{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+
   opacity: 1;
+  transition: clip-path .35s ease, opacity .15s ease;
+}
+
+#frame.loading{
+  opacity: 0; /* hidden ONLY while loading */
 }
 
 

@@ -249,29 +249,31 @@ function startGame(id) {
       // Identify this game
       currentFrameId = data.frameId;
 
-      // Figure out storage key (daily uses frameId, playable uses gameId)
-      const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+      // Decide the reveal stage BEFORE loading the image
+const stateKey = (currentMode === "daily") ? data.frameId : currentGameId;
+const saved = getGameState(currentMode, stateKey);
 
-      // Read saved progress (if any)
-      const saved = getGameState(currentMode, stateKey);
+const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
+const stage = data.revealStages[Math.min(revealIndex, data.revealStages.length - 1)];
 
-      // Decide what reveal stage to show BEFORE loading image
-      let revealIndex = 0;
-      if (saved) revealIndex = saved.revealIndex ?? 0;
+// 1) Force cropped clip immediately (this prevents "won" full reveal leaking)
+frame.style.clipPath = `inset(${stage.join("% ")}%)`;
 
-      const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
-      frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+// 2) Hide while loading (no inline style)
+frame.classList.add("loading");
 
-      // Keep hidden until the image is loaded AND crop is already applied
-      frame.classList.remove("ready");
-      frame.onload = () => {
-       frame.classList.add("ready");
-  frame.style.opacity = ""; // remove the forced inline opacity
+// 3) Clear old image source (prevents old fully revealed image from flashing)
+frame.src = "";
 
-      };
+// 4) When new image loads, show it
+frame.onload = () => {
+  frame.classList.remove("loading");
+  frame.onload = null;
+};
 
-      // Set src LAST to prevent the spoiler flash
-      frame.src = data.imageUrl;
+// 5) Set src LAST
+frame.src = data.imageUrl;
+
 
       // Restore end-state if needed
       if (saved) {
