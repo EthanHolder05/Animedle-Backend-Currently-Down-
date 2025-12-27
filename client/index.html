@@ -37,50 +37,13 @@
     </div>
   </div>
 
-  <!-- ANIME FRAME -->
+   <!-- ANIME FRAME -->
   <div id="anime-frame" style="display:none;">
     <div class="topbar">
       <button id="back-to-menu" class="ghost-btn">← Back to Hub</button>
       <div class="topbar-title">Anime by Frame</div>
       <div></div>
     </div>
-
-<!-- ANIME OPENING -->
-<div id="anime-opening" style="display:none;">
-  <div class="topbar">
-    <button id="opening-back-to-menu" class="ghost-btn">← Back to Hub</button>
-    <div class="topbar-title">Anime by Opening</div>
-    <div></div>
-  </div>
-
-  <div id="opening-hub">
-    <button id="opening-daily-btn">Daily Opening</button>
-
-    <h2>Previous Openings</h2>
-    <div id="opening-playable-list" class="playable-container"></div>
-  </div>
-
-  <div id="opening-game-card" style="display:none;">
-    <div class="panel" style="padding:18px; border-radius:18px; margin-bottom:14px;">
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button id="opening-play" type="button">Play</button>
-        <button id="opening-replay" type="button">Replay</button>
-      </div>
-      <p id="opening-status" style="margin:12px 0 0; color: var(--muted); font-weight:700;"></p>
-    </div>
-
-    <audio id="opening-audio" preload="metadata" crossorigin="anonymous"></audio>
-
-    <div class="controls">
-      <button id="opening-skip" type="button">Skip</button>
-      <input id="opening-guess" placeholder="Enter anime title" autocomplete="off" />
-      <button id="opening-submit" type="button">Guess</button>
-    </div>
-
-    <p id="opening-result"></p>
-    <button id="opening-back-btn" type="button">Back</button>
-  </div>
-</div>
 
     <!-- HUB -->
     <div id="hub">
@@ -106,6 +69,44 @@
       <button id="back-btn" type="button">Back</button>
     </div>
   </div>
+
+  <!-- ANIME OPENING -->
+  <div id="anime-opening" style="display:none;">
+    <div class="topbar">
+      <button id="opening-back-to-menu" class="ghost-btn">← Back to Hub</button>
+      <div class="topbar-title">Anime by Opening</div>
+      <div></div>
+    </div>
+
+    <div id="opening-hub">
+      <button id="opening-daily-btn">Daily Opening</button>
+
+      <h2>Previous Openings</h2>
+      <div id="opening-playable-list" class="playable-container"></div>
+    </div>
+
+    <div id="opening-game-card" style="display:none;">
+      <div class="panel" style="padding:18px; border-radius:18px; margin-bottom:14px;">
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="opening-play" type="button">Play</button>
+          <button id="opening-replay" type="button">Replay</button>
+        </div>
+        <p id="opening-status" style="margin:12px 0 0; color: var(--muted); font-weight:700;"></p>
+      </div>
+
+      <audio id="opening-audio" preload="metadata" crossorigin="anonymous"></audio>
+
+      <div class="controls">
+        <button id="opening-skip" type="button">Skip</button>
+        <input id="opening-guess" placeholder="Enter anime title" autocomplete="off" />
+        <button id="opening-submit" type="button">Guess</button>
+      </div>
+
+      <p id="opening-result"></p>
+      <button id="opening-back-btn" type="button">Back</button>
+    </div>
+  </div>
+
 
   <script src="script.js"></script>
 </body>

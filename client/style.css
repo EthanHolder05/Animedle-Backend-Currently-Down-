@@ -27,43 +27,6 @@
    =============================== */
 *{ box-sizing: border-box; }
 
-/* ===============================
-   Shared Buttons
-   =============================== */
-.btn{
-  appearance:none;
-  border:0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: 900;
-  font-size: 16px;
-  cursor:pointer;
-  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
-}
-
-.btn:active{ transform: translateY(0px) scale(.99); }
-.btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
-
-.btn-primary{
-  color: #05070d;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
-}
-
-.btn-ghost{
-  color: var(--text);
-  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-  border: 1px solid rgba(255,255,255,.12);
-}
-
-.btn:disabled{
-  opacity: .6;
-  cursor: not-allowed;
-  filter: none;
-  transform: none;
-}
-
-
 body{
   margin:0;
   min-height:100vh;
@@ -591,3 +554,73 @@ h2{
   -webkit-touch-callout: none;
   pointer-events: auto;
 }
+
+/* ===== Compatibility: make legacy IDs match the new button system ===== */
+
+/* Primary buttons */
+#daily-btn, #submit, #skip,
+#opening-daily-btn, #opening-submit, #opening-skip,
+#opening-play{
+  appearance:none;
+  border:0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  color: #05070d;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
+  min-width: 92px;
+}
+
+/* Ghost buttons */
+#back-btn, #opening-back-btn,
+#back-to-menu, #opening-back-to-menu,
+#opening-replay{
+  appearance:none;
+  padding: 10px 12px;            /* matches ghost-btn feel */
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, filter .15s ease;
+  color: var(--text);
+  background: rgba(255,255,255,.04);  /* matches ghost-btn feel */
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+/* Hover/active */
+#daily-btn:hover, #submit:hover, #skip:hover,
+#opening-daily-btn:hover, #opening-submit:hover, #opening-skip:hover,
+#opening-play:hover,
+#back-btn:hover, #opening-back-btn:hover,
+#back-to-menu:hover, #opening-back-to-menu:hover,
+#opening-replay:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+#daily-btn:active, #submit:active, #skip:active,
+#opening-daily-btn:active, #opening-submit:active, #opening-skip:active,
+#opening-play:active,
+#back-btn:active, #opening-back-btn:active,
+#back-to-menu:active, #opening-back-to-menu:active,
+#opening-replay:active{
+  transform: translateY(0px) scale(.99);
+}
+
+/* Disabled */
+#daily-btn:disabled, #submit:disabled, #skip:disabled,
+#opening-daily-btn:disabled, #opening-submit:disabled, #opening-skip:disabled,
+#opening-play:disabled,
+#back-btn:disabled, #opening-back-btn:disabled,
+#back-to-menu:disabled, #opening-back-to-menu:disabled,
+#opening-replay:disabled{
+  opacity: .6;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
