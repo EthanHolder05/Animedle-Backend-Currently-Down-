@@ -39,30 +39,39 @@ document.addEventListener("contextmenu", (e) => {
 
 
 function loadFrameImage(url, clipStage) {
-  // Apply crop BEFORE the image can display
-  frame.style.clipPath = `inset(${clipStage.join("% ")}%)`;
-
-  // Hide while loading
+  // Hide immediately so nothing can flash
+  frame.classList.remove("ready");
   frame.classList.add("loading");
 
-  // Clear old listeners
+  // Apply crop BEFORE the image can render
+  const inset = `inset(${clipStage.join("% ")}%)`;
+  frame.style.clipPath = inset;
+  frame.style.webkitClipPath = inset; // Safari insurance
+
+  // Clear any previous handlers / loads
   frame.onload = null;
   frame.onerror = null;
 
-  // Add new listeners (guaranteed to run once)
-  frame.addEventListener("load", () => {
-    frame.classList.remove("loading");
-  }, { once: true });
+  // Cancel any in-flight image
+  frame.src = "";
 
-  frame.addEventListener("error", () => {
+  frame.onload = () => {
     frame.classList.remove("loading");
+    frame.classList.add("ready");
+  };
+
+  frame.onerror = () => {
+    frame.classList.remove("loading");
+    frame.classList.remove("ready");
     console.error("Image failed to load:", url);
     status.textContent = "Image failed to load (bad URL or blocked host).";
-  }, { once: true });
+  };
 
   // Set src LAST
   frame.src = url;
 }
+
+
 
 /***********************
  * Persistent Game State
@@ -139,7 +148,7 @@ backToMenuBtn.onclick = () => {
   hub.style.display = "flex";
   gameCard.style.display = "none";
 
-frame.style.opacity = ""; // optional cleanup
+
 };
 
 /***********************
@@ -161,7 +170,7 @@ backBtn.onclick = () => {
   // Don't reset state; just hide game and show hub
   gameCard.style.display = "none";
   hub.style.display = "flex";
-frame.style.opacity = ""; // optional cleanup
+
   // Reset only UI visuals
   frame.classList.remove("shake", "correct-glow", "lose-dim");
   status.textContent = "";
@@ -243,11 +252,10 @@ function startGame(id) {
   submitBtn.disabled = false;
   skipBtn.disabled = false;
 
-  // Hide image immediately and clear previous src to prevent “old image” flash
   frame.classList.remove("ready");
-  frame.onload = null;
-  frame.classList.remove("ready");
-  frame.removeAttribute("src");
+frame.classList.add("loading");
+
+
 
   fetch(url)
     .then(res => res.json())
