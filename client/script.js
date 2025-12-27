@@ -648,7 +648,7 @@ function startOpeningGame(id) {
         }
       } else {
         const stage = openingStages[Math.min(revealIndex, openingStages.length - 1)];
-        openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Guesses: ${openingGuesses}/${openingMaxGuesses}`;
+        openingStatus.textContent = `Current Stage: ${stage.end - stage.start}s snippet | Guesses: ${openingGuesses}/${openingMaxGuesses}`;
       }
     })
     .catch(err => {
@@ -713,7 +713,7 @@ openingSubmitBtn.onclick = () => {
         if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
 
       } else {
-        openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Wrong (${openingGuesses}/${openingMaxGuesses})`;
+        openingStatus.textContent = `Current Stage: ${stage.end - stage.start}s snippet | Wrong (${openingGuesses}/${openingMaxGuesses})`;
       }
 
       setGameState("opening_" + openingMode, stateKey, {
@@ -749,7 +749,7 @@ openingSkipBtn.onclick = () => {
     if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
 
   } else {
-    openingStatus.textContent = `Unlocked: ${stage.end - stage.start}s snippet | Skipped (${openingGuesses}/${openingMaxGuesses})`;
+    openingStatus.textContent = `Current Stage: ${stage.end - stage.start}s snippet | Skipped (${openingGuesses}/${openingMaxGuesses})`;
   }
 
   const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
