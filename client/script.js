@@ -1,0 +1,421 @@
+/***********************
+ * Config / Globals
+ ***********************/
+let guesses = 0;
+let revealStages = [];
+let correctAnswer = "";
+let maxGuesses = 4;
+
+let currentMode = "daily";      // "daily" | "playable"
+let currentGameId = null;       // playable id
+let currentFrameId = null;      // frameId returned from server (daily + playable)
+
+const serverURL = ""; 
+/***********************
+ * DOM
+ ***********************/
+const menu = document.getElementById("menu");
+const animeFrame = document.getElementById("anime-frame");
+const openAnimeBtn = document.getElementById("open-anime-frame");
+const backToMenuBtn = document.getElementById("back-to-menu");
+
+const hub = document.getElementById("hub");
+const dailyBtn = document.getElementById("daily-btn");
+const playableList = document.getElementById("playable-list");
+
+const gameCard = document.getElementById("game-card");
+const frame = document.getElementById("frame");
+const input = document.getElementById("guess");
+const status = document.getElementById("status");
+const submitBtn = document.getElementById("submit");
+const skipBtn = document.getElementById("skip");
+const backBtn = document.getElementById("back-btn");
+
+const fxWin = document.getElementById("fx-win");
+const fxLose = document.getElementById("fx-lose");
+document.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+});
+
+/***********************
+ * Persistent Game State
+ ***********************/
+const STATE_KEY = "anime_dle_state_v1";
+
+function readAllState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAllState(obj) {
+  localStorage.setItem(STATE_KEY, JSON.stringify(obj));
+}
+
+function makeStateId(mode, id) {
+  return `${mode}:${String(id)}`;
+}
+
+function getGameState(mode, id) {
+  const all = readAllState();
+  return all[makeStateId(mode, id)] || null;
+}
+
+function setGameState(mode, id, state) {
+  const all = readAllState();
+  all[makeStateId(mode, id)] = state;
+  writeAllState(all);
+}
+
+/***********************
+ * FX helpers
+ ***********************/
+function triggerWinFX() {
+  if (!fxWin) return;
+
+  fxWin.classList.remove("active");
+  void fxWin.offsetWidth;
+  fxWin.classList.add("active");
+
+  gameCard.classList.remove("win-pop");
+  void gameCard.offsetWidth;
+  gameCard.classList.add("win-pop");
+}
+
+function triggerLoseFX() {
+  if (!fxLose) return;
+
+  fxLose.classList.remove("active");
+  void fxLose.offsetWidth;
+  fxLose.classList.add("active");
+
+  frame.classList.add("lose-dim");
+  setTimeout(() => frame.classList.remove("lose-dim"), 600);
+}
+
+/***********************
+ * Navigation (Menu <-> Anime Frame)
+ ***********************/
+openAnimeBtn.onclick = () => {
+  menu.style.display = "none";
+  animeFrame.style.display = "block";
+  hub.style.display = "flex";
+  gameCard.style.display = "none";
+  loadPlayableList();
+};
+
+backToMenuBtn.onclick = () => {
+  animeFrame.style.display = "none";
+  menu.style.display = "block";
+  hub.style.display = "flex";
+  gameCard.style.display = "none";
+};
+
+/***********************
+ * Enter-to-submit
+ ***********************/
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitBtn.click();
+  }
+});
+
+/***********************
+ * Hub
+ ***********************/
+dailyBtn.onclick = () => startGame("daily");
+
+backBtn.onclick = () => {
+  // Don't reset state; just hide game and show hub
+  gameCard.style.display = "none";
+  hub.style.display = "flex";
+
+  // Reset only UI visuals
+  frame.classList.remove("shake", "correct-glow", "lose-dim");
+  status.textContent = "";
+  input.value = "";
+  input.disabled = false;
+  submitBtn.disabled = false;
+  skipBtn.disabled = false;
+
+  // Reload playable list so "Completed" badges update immediately
+  loadPlayableList();
+};
+
+/***********************
+ * Playable list loader
+ ***********************/
+function loadPlayableList() {
+  fetch(`${serverURL}/api/game/playable`)
+    .then(res => res.json())
+    .then(games => {
+      playableList.innerHTML = "";
+
+      games.forEach(g => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "playable-card";
+        card.onclick = () => startGame(g.id);
+
+        const img = document.createElement("img");
+        img.src = g.imageUrl;
+        img.className = "playable-thumb";
+        img.alt = "Mystery anime";
+
+        const badge = document.createElement("div");
+        badge.className = "playable-badge";
+        badge.textContent = "?";
+
+        // If completed, reveal thumb + show completed badge
+        const saved = getGameState("playable", g.id);
+        if (saved && saved.ended) {
+          card.classList.add("completed");
+          badge.textContent = ""; // ✅ remove the ?
+        }
+
+        card.appendChild(img);
+        card.appendChild(badge);
+        playableList.appendChild(card);
+      });
+    })
+    .catch(err => {
+      console.error("Failed to load playable list:", err);
+    });
+}
+
+/***********************
+ * Game start (daily or playable)
+ ***********************/
+function startGame(id) {
+  hub.style.display = "none";
+  gameCard.style.display = "block";
+
+  // Determine mode/id
+  if (id === "daily") {
+    currentMode = "daily";
+    currentGameId = null;
+  } else {
+    currentMode = "playable";
+    currentGameId = id;
+  }
+
+  const url =
+    id === "daily"
+      ? `${serverURL}/api/game/daily`
+      : `${serverURL}/api/game/playable/${id}`;
+
+  // Prevent full-image flash
+  frame.onload = null;
+  frame.classList.add("is-loading");
+
+  // Reset UI basics
+  frame.classList.remove("shake", "correct-glow", "lose-dim");
+  status.textContent = "";
+  input.value = "";
+  input.disabled = false;
+  submitBtn.disabled = false;
+  skipBtn.disabled = false;
+
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      // Must exist from server
+      correctAnswer = data.answer;
+      revealStages = data.revealStages;
+      maxGuesses = revealStages.length - 1;
+
+      // Track frame id for daily keying
+      currentFrameId = data.frameId;
+
+      // Load image
+      frame.onload = () => frame.classList.remove("is-loading");
+      frame.src = data.imageUrl;
+      frame.draggable = false;
+
+      // Figure out state key
+      const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+
+      // Restore saved state if exists
+      const saved = getGameState(currentMode, stateKey);
+
+      if (saved) {
+        guesses = saved.guesses ?? 0;
+        const revealIndex = saved.revealIndex ?? 0;
+
+        const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
+        frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+
+        if (saved.ended) {
+          input.disabled = true;
+          submitBtn.disabled = true;
+          skipBtn.disabled = true;
+
+          if (saved.won) {
+            frame.style.clipPath = "inset(0 0 0 0)";
+            frame.classList.add("correct-glow");
+            status.textContent = `Correct! ${correctAnswer}`;
+          } else {
+            status.textContent = `Game over! The answer was: ${correctAnswer}`;
+          }
+        } else {
+          status.textContent = `Guesses: ${guesses}/${maxGuesses}`;
+        }
+      } else {
+        // Fresh start
+        guesses = 0;
+        frame.style.clipPath = `inset(${revealStages[0].join("% ")}%)`;
+      }
+    })
+    .catch(err => {
+      console.error("Failed to start game:", err);
+      status.textContent = "Error loading game. Check server/URL.";
+      frame.classList.remove("is-loading");
+    });
+}
+
+/***********************
+ * Guess handling
+ ***********************/
+submitBtn.onclick = () => {
+  if (input.disabled || submitBtn.disabled) return;
+
+  const guess = input.value.trim();
+  if (!guess) return;
+
+  if (guesses >= maxGuesses) return;
+
+  fetch(`${serverURL}/api/guess`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      guess,
+      guesses,
+      mode: currentMode,
+      gameId: currentGameId
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+
+      // Correct
+      if (data.correct) {
+        frame.style.clipPath = "inset(0 0 0 0)";
+        frame.classList.add("correct-glow");
+        status.textContent = `Correct! ${correctAnswer}`;
+
+        input.disabled = true;
+        submitBtn.disabled = true;
+        skipBtn.disabled = true;
+
+        setGameState(currentMode, stateKey, {
+          guesses,
+          revealIndex: revealStages.length - 1,
+          ended: true,
+          won: true
+        });
+
+        triggerWinFX();
+        loadPlayableList(); // update completed badges if playable
+        input.value = "";
+        return;
+      }
+
+      // Wrong
+      guesses++;
+      const revealIndex = data.revealStage;
+      const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
+      frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+
+      frame.classList.remove("shake");
+      void frame.offsetWidth;
+      frame.classList.add("shake");
+
+      const ended = (revealIndex === revealStages.length - 1);
+
+      if (ended) {
+        status.textContent = `Game over! The answer was: ${correctAnswer}`;
+        input.disabled = true;
+        submitBtn.disabled = true;
+        skipBtn.disabled = true;
+
+        triggerLoseFX();
+      } else {
+        status.textContent = `Wrong guess (${guesses}/${maxGuesses})`;
+      }
+
+      setGameState(currentMode, stateKey, {
+        guesses,
+        revealIndex,
+        ended,
+        won: false
+      });
+
+      loadPlayableList();
+      input.value = "";
+    })
+    .catch(err => {
+      console.error("Guess failed:", err);
+      status.textContent = "Server error. Check console.";
+    });
+};
+
+/***********************
+ * Skip handling
+ ***********************/
+skipBtn.onclick = () => {
+  if (skipBtn.disabled || input.disabled) return;
+  if (guesses >= maxGuesses) return;
+
+  guesses++;
+
+  const stageIndex = Math.min(guesses, revealStages.length - 1);
+  const stage = revealStages[stageIndex];
+  frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+
+  frame.classList.remove("shake");
+  void frame.offsetWidth;
+  frame.classList.add("shake");
+
+  const ended = (stageIndex === revealStages.length - 1);
+
+  if (ended) {
+    status.textContent = `Game over! The answer was: ${correctAnswer}`;
+    input.disabled = true;
+    submitBtn.disabled = true;
+    skipBtn.disabled = true;
+
+    triggerLoseFX();
+  } else {
+    status.textContent = `Skipped (${guesses}/${maxGuesses})`;
+  }
+
+  const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+
+  setGameState(currentMode, stateKey, {
+    guesses,
+    revealIndex: stageIndex,
+    ended,
+    won: false
+  });
+
+  loadPlayableList();
+};
+
+/***********************
+ * Initial view
+ ***********************/
+// Start at main menu
+menu.style.display = "block";
+animeFrame.style.display = "none";
+
+// If you want Anime Frame open by default, uncomment:
+// openAnimeBtn.click();
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && ["s", "u"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+  }
+});

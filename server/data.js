@@ -1,0 +1,174 @@
+export const dailyGames = [
+  {
+    id: 1,
+    answer: "Darling in the Franxx",
+    aliases: ["darling in the franxx", "ditf"],
+    imageUrl: "/images/frame1.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 3,
+    answer: " Solo Leveling",
+    aliases: ["solo leveling", "sl"],
+    imageUrl: "/images/frame13.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 2,
+    answer: "Violet Evergarden",
+    aliases: ["violet evergarden", "ve"],
+    imageUrl: "/images/frame5.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  }
+];
+
+export const playableGames = [
+  {
+    id: 101,
+    answer: "Jojo's Bizarre Adventure",
+    aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
+    imageUrl: "/images/frame4.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 102,
+    answer: "Fullmetal Alchemist Brotherhood",
+    aliases: ["fullmetal alchemist brotherhood", "fmab", "fullmetal alchemist"],
+    imageUrl: "/images/frame2.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 103,
+    answer: "Black Clover",
+    aliases: ["black clover", "bc"],
+    imageUrl: "/images/frame3.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 104,
+    answer: "My Hero Academia",
+    aliases: ["my hero academia", "mha"],
+    imageUrl: "/images/frame12.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 105,
+    answer: "Eminence in Shadow",
+    aliases: ["eminence in shadow", "eis"],
+    imageUrl: "/images/frame6.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 106,
+    answer: "Jujutsu Kaisen",
+    aliases: ["jujutsu kaisen", "jjk"],
+    imageUrl: "/images/frame7.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 107,
+    answer:"Naruto Shippuden",
+    aliases: ["naruto shippuden", "ns"],
+    imageUrl: "/images/frame8.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 108,
+    answer: "Fire Force",
+    aliases: ["fire force", "ff"],
+    imageUrl: "/images/frame9.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 109,
+    answer: "  Blue Exorcist",
+    aliases: ["blue exorcist", "be"],
+    imageUrl: "/images/frame10.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+    },
+  {
+    id: 110,
+    answer: "One Piece",
+    aliases: ["one piece", "op"],
+    imageUrl: "/images/frame11.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+    }
+];

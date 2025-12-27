@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Anime Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <h1>Animedle</h1>
+
+  <!-- Win/Lose FX overlays (must be inside body) -->
+  <div id="fx-win"></div>
+  <div id="fx-lose"></div>
+
+  <!-- MAIN MENU -->
+  <div id="menu">
+    <div class="menu-grid">
+      <button id="open-anime-frame" class="menu-tile">
+        <div class="tile-title">Anime by Frame</div>
+        <div class="tile-sub">Guess the anime from a slowly revealed frame</div>
+      </button>
+
+      <button class="menu-tile disabled" disabled>
+        <div class="tile-title">Coming Soon</div>
+        <div class="tile-sub">Another minigame will be here</div>
+      </button>
+
+      <button class="menu-tile disabled" disabled>
+        <div class="tile-title">Coming Soon</div>
+        <div class="tile-sub">Another minigame will be here</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ANIME FRAME -->
+  <div id="anime-frame" style="display:none;">
+    <div class="topbar">
+      <button id="back-to-menu" class="ghost-btn">← Back to Hub</button>
+      <div class="topbar-title">Anime by Frame</div>
+      <div></div>
+    </div>
+
+    <!-- HUB -->
+    <div id="hub">
+      <button id="daily-btn">Daily Anime</button>
+
+      <h2>Previous Anime</h2>
+      <div id="playable-list" class="playable-container"></div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-card" style="display:none;">
+      <div id="image-container">
+        <img id="frame" alt="Anime frame" draggable="false" />
+      </div>
+
+      <div class="controls">
+        <button id="skip" type="button">Skip</button>
+        <input id="guess" placeholder="Enter anime title" autocomplete="off" />
+        <button id="submit" type="button">Guess</button>
+      </div>
+
+      <p id="status"></p>
+      <button id="back-btn" type="button">Back</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

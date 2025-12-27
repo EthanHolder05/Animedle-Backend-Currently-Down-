@@ -1,0 +1,43 @@
+[
+  {
+    "id": 2,
+    "answer": "Violet Evergarden",
+    "aliases": [
+      "violet evergarden",
+      "ve"
+    ],
+    "imageUrl": "/images/frame5.jpg",
+    "revealStages": [
+      [
+        40,
+        40,
+        40,
+        40
+      ],
+      [
+        34,
+        34,
+        34,
+        34
+      ],
+      [
+        22,
+        22,
+        22,
+        22
+      ],
+      [
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+]
