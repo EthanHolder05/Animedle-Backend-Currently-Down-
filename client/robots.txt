@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.animehuddle.com/sitemap.xml
+Sitemap: https://www.animehubdle.com/sitemap.xml
