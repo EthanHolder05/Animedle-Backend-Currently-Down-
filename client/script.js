@@ -207,46 +207,55 @@ function startGame(id) {
       ? `${serverURL}/api/game/daily`
       : `${serverURL}/api/game/playable/${id}`;
 
-  // Prevent full-image flash
-  frame.onload = null;
-  frame.classList.add("is-loading");
-
-  // Reset UI basics
-  frame.classList.remove("shake", "correct-glow", "lose-dim");
+  // Reset UI (do NOT reset saved game state)
+  frame.classList.remove("shake", "correct-glow", "lose-dim", "ready");
   status.textContent = "";
   input.value = "";
   input.disabled = false;
   submitBtn.disabled = false;
   skipBtn.disabled = false;
 
+  // Hide image immediately and clear previous src to prevent “old image” flash
+  frame.classList.remove("ready");
+  frame.onload = null;
+  frame.removeAttribute("src");
+
   fetch(url)
     .then(res => res.json())
     .then(data => {
-      // Must exist from server
+      // Load server data
       correctAnswer = data.answer;
       revealStages = data.revealStages;
       maxGuesses = revealStages.length - 1;
 
-      // Track frame id for daily keying
+      // Identify this game
       currentFrameId = data.frameId;
 
-      // Load image
-      frame.onload = () => frame.classList.remove("is-loading");
-      frame.src = data.imageUrl;
-      frame.draggable = false;
-
-      // Figure out state key
+      // Figure out storage key (daily uses frameId, playable uses gameId)
       const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
 
-      // Restore saved state if exists
+      // Read saved progress (if any)
       const saved = getGameState(currentMode, stateKey);
 
+      // Decide what reveal stage to show BEFORE loading image
+      let revealIndex = 0;
+      if (saved) revealIndex = saved.revealIndex ?? 0;
+
+      const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
+      frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+
+      // Keep hidden until the image is loaded AND crop is already applied
+      frame.classList.remove("ready");
+      frame.onload = () => {
+        frame.classList.add("ready");
+      };
+
+      // Set src LAST to prevent the spoiler flash
+      frame.src = data.imageUrl;
+
+      // Restore end-state if needed
       if (saved) {
         guesses = saved.guesses ?? 0;
-        const revealIndex = saved.revealIndex ?? 0;
-
-        const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
-        frame.style.clipPath = `inset(${stage.join("% ")}%)`;
 
         if (saved.ended) {
           input.disabled = true;
@@ -266,15 +275,15 @@ function startGame(id) {
       } else {
         // Fresh start
         guesses = 0;
-        frame.style.clipPath = `inset(${revealStages[0].join("% ")}%)`;
       }
     })
     .catch(err => {
       console.error("Failed to start game:", err);
       status.textContent = "Error loading game. Check server/URL.";
-      frame.classList.remove("is-loading");
+      frame.classList.remove("ready");
     });
 }
+
 
 /***********************
  * Guess handling

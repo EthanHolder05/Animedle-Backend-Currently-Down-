@@ -303,6 +303,7 @@ h2{
 
 #image-container{
   width: 100%;
+  background: radial-gradient(circle at 50% 45%, rgba(122,108,255,.18), transparent 60%), rgba(0,0,0,.25);
   aspect-ratio: 16 / 9;
   max-height: min(360px, 52vh);
   margin: 10px auto 18px;
@@ -325,7 +326,8 @@ h2{
   transition: clip-path .35s ease, opacity .12s ease;
 }
 
-#frame.is-loading{ opacity: 0; }
+#frame{ opacity: 0; transition: clip-path .35s ease, opacity .15s ease; }
+#frame.ready{ opacity: 1; }
 
 /* Controls row */
 .controls{
