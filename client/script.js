@@ -37,6 +37,20 @@ document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
 });
 
+function hardResetFrameVisuals() {
+  // Hide instantly (beats timing issues)
+  frame.classList.remove("ready");
+  frame.style.opacity = "0";
+
+  // Force a cropped state immediately so "won" state can't leak
+  frame.style.clipPath = "inset(30% 30% 30% 30%)";
+
+  // Remove old source so previous fully-revealed image can't render
+  frame.onload = null;
+  frame.removeAttribute("src");
+}
+
+
 /***********************
  * Persistent Game State
  ***********************/
@@ -111,6 +125,8 @@ backToMenuBtn.onclick = () => {
   menu.style.display = "block";
   hub.style.display = "flex";
   gameCard.style.display = "none";
+  hardResetFrameVisuals();
+frame.style.opacity = ""; // optional cleanup
 };
 
 /***********************
@@ -132,7 +148,8 @@ backBtn.onclick = () => {
   // Don't reset state; just hide game and show hub
   gameCard.style.display = "none";
   hub.style.display = "flex";
-
+hardResetFrameVisuals();
+frame.style.opacity = ""; // optional cleanup
   // Reset only UI visuals
   frame.classList.remove("shake", "correct-glow", "lose-dim");
   status.textContent = "";
@@ -192,7 +209,7 @@ function loadPlayableList() {
 function startGame(id) {
   hub.style.display = "none";
   gameCard.style.display = "block";
-
+  hardResetFrameVisuals();
   // Determine mode/id
   if (id === "daily") {
     currentMode = "daily";
@@ -248,8 +265,8 @@ function startGame(id) {
       // Keep hidden until the image is loaded AND crop is already applied
       frame.classList.remove("ready");
       frame.onload = () => {
-        frame.classList.add("ready");
-        frame.style.opacity = "";
+       frame.classList.add("ready");
+  frame.style.opacity = ""; // remove the forced inline opacity
 
       };
 
