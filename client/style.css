@@ -309,7 +309,6 @@ h2{
   margin: 10px auto 18px;
   overflow:hidden;
   border-radius: 18px;
-  background: rgba(0,0,0,.25);
   box-shadow: 0 14px 35px rgba(0,0,0,.45);
   display:flex;
   align-items:center;
