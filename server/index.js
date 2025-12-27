@@ -9,7 +9,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ARCHIVE_PATH = path.join(__dirname, "archive.json");
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ["https://api.animehubdle.com", "https://www.animehubdle.com"],
+  methods: ["GET","POST"]
+}));
 app.use(express.json());
 
 // Serve client folder
