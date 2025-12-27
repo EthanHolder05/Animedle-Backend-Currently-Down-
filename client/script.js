@@ -50,6 +50,31 @@ function hardResetFrameVisuals() {
   frame.removeAttribute("src");
 }
 
+function loadFrameImage(url, clipStage) {
+  // Apply crop BEFORE the image can display
+  frame.style.clipPath = `inset(${clipStage.join("% ")}%)`;
+
+  // Hide while loading
+  frame.classList.add("loading");
+
+  // Clear old listeners
+  frame.onload = null;
+  frame.onerror = null;
+
+  // Add new listeners (guaranteed to run once)
+  frame.addEventListener("load", () => {
+    frame.classList.remove("loading");
+  }, { once: true });
+
+  frame.addEventListener("error", () => {
+    frame.classList.remove("loading");
+    console.error("Image failed to load:", url);
+    status.textContent = "Image failed to load (bad URL or blocked host).";
+  }, { once: true });
+
+  // Set src LAST
+  frame.src = url;
+}
 
 /***********************
  * Persistent Game State
@@ -241,38 +266,21 @@ function startGame(id) {
   fetch(url)
     .then(res => res.json())
     .then(data => {
-      // Load server data
-      correctAnswer = data.answer;
-      revealStages = data.revealStages;
-      maxGuesses = revealStages.length - 1;
-
-      // Identify this game
       currentFrameId = data.frameId;
+correctAnswer = data.answer;
+revealStages = data.revealStages;
+maxGuesses = revealStages.length - 1;
 
-      // Decide the reveal stage BEFORE loading the image
-const stateKey = (currentMode === "daily") ? data.frameId : currentGameId;
+const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
 const saved = getGameState(currentMode, stateKey);
 
 const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
-const stage = data.revealStages[Math.min(revealIndex, data.revealStages.length - 1)];
+const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
 
-// 1) Force cropped clip immediately (this prevents "won" full reveal leaking)
-frame.style.clipPath = `inset(${stage.join("% ")}%)`;
+loadFrameImage(data.imageUrl, stage);
 
-// 2) Hide while loading (no inline style)
-frame.classList.add("loading");
 
-// 3) Clear old image source (prevents old fully revealed image from flashing)
-frame.src = "";
 
-// 4) When new image loads, show it
-frame.onload = () => {
-  frame.classList.remove("loading");
-  frame.onload = null;
-};
-
-// 5) Set src LAST
-frame.src = data.imageUrl;
 
 
       // Restore end-state if needed

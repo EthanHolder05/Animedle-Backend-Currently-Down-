@@ -322,32 +322,14 @@ h2{
   height: 100%;
   object-fit: cover;
   border-radius: 18px;
-
-  /* Hide until JS marks it ready */
-  opacity: 0;
-
-  /* JS will set the clip-path before src */
-  clip-path: inset(40% 40% 40% 40%);
-
-  will-change: opacity, clip-path;
-  transition: clip-path .35s ease, opacity .15s ease;
-
   display: block;
-  background: rgba(0,0,0,.15);
-}
-
-#frame{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 18px;
 
   opacity: 1;
   transition: clip-path .35s ease, opacity .15s ease;
 }
 
 #frame.loading{
-  opacity: 0; /* hidden ONLY while loading */
+  opacity: 0;
 }
 
 
