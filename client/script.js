@@ -218,6 +218,7 @@ function startGame(id) {
   // Hide image immediately and clear previous src to prevent “old image” flash
   frame.classList.remove("ready");
   frame.onload = null;
+  frame.classList.remove("ready");
   frame.removeAttribute("src");
 
   fetch(url)
@@ -248,6 +249,8 @@ function startGame(id) {
       frame.classList.remove("ready");
       frame.onload = () => {
         frame.classList.add("ready");
+        frame.style.opacity = "";
+
       };
 
       // Set src LAST to prevent the spoiler flash
