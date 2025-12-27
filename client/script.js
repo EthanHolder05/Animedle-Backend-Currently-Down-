@@ -39,37 +39,43 @@ document.addEventListener("contextmenu", (e) => {
 
 
 function loadFrameImage(url, clipStage) {
-  // Hide immediately so nothing can flash
+  // Hide + prevent clip-path animation from old (possibly fully revealed) state
   frame.classList.remove("ready");
   frame.classList.add("loading");
+  frame.classList.add("no-clip-anim");
 
-  // Apply crop BEFORE the image can render
+  // Apply crop immediately, without animating from previous clip
   const inset = `inset(${clipStage.join("% ")}%)`;
   frame.style.clipPath = inset;
-  frame.style.webkitClipPath = inset; // Safari insurance
+  frame.style.webkitClipPath = inset;
 
-  // Clear any previous handlers / loads
+  // Reset handlers and cancel any in-flight request
   frame.onload = null;
   frame.onerror = null;
-
-  // Cancel any in-flight image
   frame.src = "";
 
   frame.onload = () => {
     frame.classList.remove("loading");
     frame.classList.add("ready");
+
+    // Re-enable clip-path animation AFTER the new cropped image is visible
+    requestAnimationFrame(() => {
+      frame.classList.remove("no-clip-anim");
+    });
   };
 
   frame.onerror = () => {
     frame.classList.remove("loading");
     frame.classList.remove("ready");
+    frame.classList.remove("no-clip-anim");
     console.error("Image failed to load:", url);
     status.textContent = "Image failed to load (bad URL or blocked host).";
   };
 
-  // Set src LAST
+  // Set src last
   frame.src = url;
 }
+
 
 
 
@@ -253,9 +259,9 @@ function startGame(id) {
   skipBtn.disabled = false;
 
   frame.classList.remove("ready");
-frame.classList.add("loading");
-
-
+frame.classList.add("no-clip-anim");
+frame.style.clipPath = "inset(100% 100% 100% 100%)";
+frame.style.webkitClipPath = "inset(100% 100% 100% 100%)";
 
   fetch(url)
     .then(res => res.json())

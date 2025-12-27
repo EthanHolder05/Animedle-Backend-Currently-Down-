@@ -331,7 +331,10 @@ h2{
   opacity: 1; /* only visible when JS says it's safe */
 }
 
-
+/* While swapping to a new image: no clip-path animation */
+#frame.no-clip-anim{
+  transition: opacity .15s ease; /* clip-path won't animate */
+}
 
 /* Controls row */
 .controls{
