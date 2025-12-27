@@ -3,7 +3,13 @@ import cors from "cors";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { dailyGames, playableGames } from "./data.js";
+import {
+  dailyGames,
+  playableGames,
+  dailyOpenings,
+  playableOpenings
+} from "./data.js";
+
 const OPENING_ARCHIVE_PATH = path.join(__dirname, "opening-archive.json");
 
 const __filename = fileURLToPath(import.meta.url);
@@ -90,9 +96,6 @@ async function ensureYesterdaysDailyArchived() {
 
   return archiveWriteLock;
 }
-
-import { dailyGames, playableGames, dailyOpenings, playableOpenings } from "./data.js";
-
 function getTodaysOpening() {
   const today = new Date();
   const index = ((dayIndexFor(today) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
