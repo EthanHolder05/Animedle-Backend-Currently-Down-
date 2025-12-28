@@ -727,6 +727,37 @@ button{
   margin-bottom: 8px;
 }
 
+/* =========================
+   Opening reveal: mobile fix
+   ========================= */
+
+/* Make sure the reveal box never lets stuff spill out */
+#opening-reveal-box{
+  width: 100%;
+  overflow: hidden;
+}
+
+/* The image itself */
+#opening-reveal-img{
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;          /* stops weird stretching */
+  object-fit: contain;   /* IMPORTANT: no more bad crop */
+  border-radius: 14px;
+}
+
+/* Mobile-only sizing so it doesn't look insane */
+@media (max-width: 520px){
+  #opening-reveal-box{
+    padding: 12px;
+  }
+
+  #opening-reveal-img{
+    max-height: 46vh;     /* keeps it on screen */
+    object-fit: contain;  /* keep entire image visible */
+  }
+}
 
 
 
