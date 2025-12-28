@@ -480,6 +480,13 @@ h2{
   pointer-events: none;
 }
 
+.playable-container{
+  scroll-snap-type: x proximity;   /* less “sticky” than mandatory */
+  scroll-behavior: smooth;
+  scroll-padding: 50px;            /* matches your side fades */
+  overscroll-behavior-x: contain;
+}
+
 .playable-badge{
   position:absolute;
   inset:0;
@@ -626,4 +633,14 @@ button{
   .controls{ gap: 10px; }
   .playable-card{ flex: 0 0 160px; height: 88px; }
   #playable-list, #opening-playable-list{ --fade: 34px; }
+}
+/* Center a single stat inside its column */
+.stats-grid:has(.stat-pill:only-child){
+  justify-items: center;
+}
+
+.stats-grid:has(.stat-pill:only-child) .stat-pill{
+  max-width: 260px;
+  width: 100%;
+    align-content: center;
 }

@@ -133,21 +133,6 @@ export const playableOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop8.jpg"
-  },
-  {
-    id: 207,
-    answer: "Chainsaw Man",
-    aliases: ["cm", "chainsawman","chainsaw man"],
-    audioUrl: "/openings/cm.mp3",
-    stages: [
-      { start: 1, end: 2 },
-      { start: 1, end: 3 },
-      { start: 1, end: 6 },
-      { start: 1, end: 10 },
-      { start: 1, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop3.jpg"
   }
 ];
 
