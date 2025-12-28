@@ -18,6 +18,7 @@ let openingMaxGuesses = 4;
 let openingMode = "daily";   // "daily" | "playable"
 let openingGameId = null;
 let openingClipId = null;    // server id for the opening clip
+let openingImageUrl = ""; // store current opening image for reveal
 
 
 const serverURL = "https://api.animehubdle.com"; 
@@ -65,11 +66,9 @@ const openingBackBtn = document.getElementById("opening-back-btn");
 const openingStatus = document.getElementById("opening-status");
 const openingResult = document.getElementById("opening-result");
 
-
-
-
-
-
+const openingRevealBox = document.getElementById("opening-reveal-box");
+const openingRevealImg = document.getElementById("opening-reveal-img");
+const openingRevealTitle = document.getElementById("opening-reveal-title");
 
 
 document.addEventListener("contextmenu", (e) => {
@@ -175,6 +174,20 @@ function triggerLoseFX() {
   frame.classList.add("lose-dim");
   setTimeout(() => frame.classList.remove("lose-dim"), 600);
 }
+
+function hideOpeningReveal() {
+  if (openingRevealBox) openingRevealBox.style.display = "none";
+  if (openingRevealImg) openingRevealImg.src = "";
+}
+
+function showOpeningReveal() {
+  if (!openingRevealBox || !openingRevealImg) return;
+
+  if (openingRevealTitle) openingRevealTitle.textContent = `It was: ${openingAnswer}`;
+  openingRevealImg.src = openingImageUrl;
+  openingRevealBox.style.display = "block";
+}
+
 
 /***********************
  * Navigation (Menu <-> Anime Frame)
@@ -490,6 +503,7 @@ openOpeningBtn.onclick = () => {
   openingView.style.display = "block";
   openingHub.style.display = "flex";
   openingGameCard.style.display = "none";
+    hideOpeningReveal();
   loadOpeningPlayableList();
 };
 
@@ -498,6 +512,8 @@ openingBackToMenuBtn.onclick = () => {
   menu.style.display = "block";
   openingHub.style.display = "flex";
   openingGameCard.style.display = "none";
+    hideOpeningReveal();
+
   stopOpeningAudio();
 };
 
@@ -506,6 +522,8 @@ openingDailyBtn.onclick = () => startOpeningGame("daily");
 openingBackBtn.onclick = () => {
   openingGameCard.style.display = "none";
   openingHub.style.display = "flex";
+    hideOpeningReveal();
+
   stopOpeningAudio();
 
   openingResult.textContent = "";
@@ -595,6 +613,7 @@ function loadOpeningPlayableList() {
 function startOpeningGame(id) {
   openingHub.style.display = "none";
   openingGameCard.style.display = "block";
+  hideOpeningReveal();
   stopOpeningAudio();
 
   if (id === "daily") {
@@ -625,6 +644,7 @@ function startOpeningGame(id) {
       openingAnswer = data.answer;
       openingStages = data.stages;  // [{start,end},...]
       openingMaxGuesses = openingStages.length - 1;
+      openingImageUrl = data.imageUrl;
 
       // Load audio
       openingAudio.src = data.audioUrl;
@@ -640,6 +660,8 @@ function startOpeningGame(id) {
         openingInput.disabled = true;
         openingSubmitBtn.disabled = true;
         openingSkipBtn.disabled = true;
+        showOpeningReveal();
+
 
         if (saved.won) {
           openingResult.textContent = `Correct! ${openingAnswer}`;
@@ -697,6 +719,8 @@ openingSubmitBtn.onclick = () => {
 
         loadOpeningPlayableList();
         openingInput.value = "";
+        showOpeningReveal();
+
         return;
       }
 
@@ -710,6 +734,8 @@ openingSubmitBtn.onclick = () => {
         openingInput.disabled = true;
         openingSubmitBtn.disabled = true;
         openingSkipBtn.disabled = true;
+        showOpeningReveal();
+
         if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
 
       } else {
@@ -746,6 +772,8 @@ openingSkipBtn.onclick = () => {
     openingInput.disabled = true;
     openingSubmitBtn.disabled = true;
     openingSkipBtn.disabled = true;
+    showOpeningReveal();
+
     if (fxLose) { fxLose.classList.remove("active"); void fxLose.offsetWidth; fxLose.classList.add("active"); }
 
   } else {
