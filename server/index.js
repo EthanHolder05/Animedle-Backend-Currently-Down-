@@ -27,12 +27,12 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "../client")));
 
 // Serve images
-app.use("/images", express.static(path.join(__dirname, "images")));
+app.use("/images", express.static(path.join(__dirname, "../images")));
 
 app.set("trust proxy", 1);
 
 // Serve openings
-app.use("/openings", express.static(path.join(__dirname, "openings")));
+app.use("/openings", express.static(path.join(__dirname, "../openings")));
 
 
 // Read archive.json safely
