@@ -293,17 +293,21 @@ h2{
 #daily-btn, #submit, #skip,
 #opening-daily-btn, #opening-submit, #opening-skip,
 #opening-play{
-  color: #f1e9dc;
-  background: linear-gradient(
-    135deg,
-    var(--accent),
-    var(--accent2)
-  );
+ color: #f2eadb;
+  background: linear-gradient(180deg, #7a2f3b, #5e2430);
+  box-shadow:
+    0 10px 24px rgba(122,47,59,.35),
+    inset 0 1px 0 rgba(255,255,255,.10);
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
   box-shadow:
     0 8px 22px rgba(122,47,59,.35),
     inset 0 1px 0 rgba(255,255,255,.08);
 }
 
+#daily-btn{
+  letter-spacing: .3px;
+  font-weight: 900;
+}
 
 
 .btn-ghost{
@@ -439,17 +443,47 @@ h2{
 }
 
 .playable-container{
-  width:100%;
-  display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 18px;
-  justify-items: center;
-  align-items: center;
-  margin-top: 4px;
+  display: flex;
+  gap: 16px;
+  width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  padding: 6px 4px 12px;
+  scroll-behavior: smooth;
+
+  /* optional polish */
+  scrollbar-width: thin;
 }
+.playable-container::-webkit-scrollbar{
+  height: 8px;
+}
+.playable-container::-webkit-scrollbar-track{
+  background: rgba(255,255,255,.05);
+  border-radius: 8px;
+}
+.playable-container::-webkit-scrollbar-thumb{
+  background: rgba(122,47,59,.45);
+  border-radius: 8px;
+}
+.playable-container{
+  scroll-snap-type: x mandatory;
+}
+.playable-card{
+  scroll-snap-align: start;
+}
+@media (max-width: 520px){
+  .playable-card{
+    flex: 0 0 160px;
+    height: 88px;
+  }
+}
+
 
 .playable-card{
   width:100%;
+  flex: 0 0 180px;
   height: 96px;
   border: 0;
   padding: 0;
@@ -898,4 +932,49 @@ h2{
   #menu-splash{
     height: 160px;
   }
+}
+.playable-rail{
+  width: 100%;
+  position: relative;
+}
+
+.playable-rail::before,
+.playable-rail::after{
+  content:"";
+  position:absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* left fade */
+.playable-rail::before{
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(18,17,22,.98),
+    rgba(18,17,22,0)
+  );
+}
+
+/* right fade */
+.playable-rail::after{
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgba(18,17,22,.98),
+    rgba(18,17,22,0)
+  );
+}
+
+/* make sure the scroll content is under the fades */
+.playable-container{
+  position: relative;
+  z-index: 1;
+}
+.playable-rail::before,
+.playable-rail::after{
+  opacity: .9;
 }
