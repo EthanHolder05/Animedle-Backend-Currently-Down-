@@ -18,7 +18,7 @@ export const dailyOpenings = [
     id: 2,
     answer: "Chainsaw Man",
     aliases: ["cm", "chainsawman","chainsaw man"],
-    audioUrl: "/openings/cs.mp3",
+    audioUrl: "/openings/cm.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
