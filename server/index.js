@@ -180,14 +180,14 @@ app.get("/api/opening/daily", async (req, res) => {
   const game = getTodaysOpening();
   res.json({
     clipId: game.id,
+    dayKey: ymdInTimeZone(new Date(), DAILY_TZ),  // ✅ ADD THIS
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
-        imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`, // ✅ add this
-
     maxGuesses: game.stages.length - 1,
     answer: game.answer,
     stages: game.stages
   });
 });
+
 
 app.get("/api/opening/playable", async (req, res) => {
   await ensureYesterdaysOpeningArchived();
@@ -241,12 +241,14 @@ app.get("/api/game/daily", async (req, res) => {
   const game = getTodaysGame();
   res.json({
     frameId: game.id,
+    dayKey: ymdInTimeZone(new Date(), DAILY_TZ),  // ✅ ADD THIS
     imageUrl: `${baseUrl(req)}${game.imageUrl}`,
     maxGuesses: game.revealStages.length - 1,
     answer: game.answer,
     revealStages: game.revealStages
   });
 });
+
 
 
 // API: list of playable games

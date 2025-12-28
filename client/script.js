@@ -5,6 +5,8 @@ let guesses = 0;
 let revealStages = [];
 let correctAnswer = "";
 let maxGuesses = 4;
+let currentDayKey = null;       // for frame daily
+let openingDayKey = null;       // for opening daily
 
 let currentMode = "daily";      // "daily" | "playable"
 let currentGameId = null;       // playable id
@@ -319,6 +321,8 @@ frame.style.webkitClipPath = "inset(100% 100% 100% 100%)";
     .then(res => res.json())
     .then(data => {
       currentFrameId = data.frameId;
+      currentDayKey = data.dayKey || null;
+
 correctAnswer = data.answer;
 revealStages = data.revealStages;
 maxGuesses = revealStages.length - 1;
@@ -403,11 +407,13 @@ submitBtn.onclick = () => {
         skipBtn.disabled = true;
 
         setGameState(currentMode, stateKey, {
-          guesses,
-          revealIndex: revealStages.length - 1,
-          ended: true,
-          won: true
-        });
+      guesses,
+      revealIndex: revealStages.length - 1,
+      ended: true,
+      won: true,
+      dayKey: currentMode === "daily" ? currentDayKey : null
+});
+
 
         triggerWinFX();
         loadPlayableList(); // update completed badges if playable
@@ -439,11 +445,13 @@ submitBtn.onclick = () => {
       }
 
       setGameState(currentMode, stateKey, {
-        guesses,
-        revealIndex,
-        ended,
-        won: false
-      });
+  guesses,
+  revealIndex,
+  ended,
+  won: false,
+  dayKey: currentMode === "daily" ? currentDayKey : null
+});
+
 
       loadPlayableList();
       input.value = "";
@@ -487,11 +495,13 @@ skipBtn.onclick = () => {
   const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
 
   setGameState(currentMode, stateKey, {
-    guesses,
-    revealIndex: stageIndex,
-    ended,
-    won: false
-  });
+  guesses,
+  revealIndex,
+  ended,
+  won: false,
+  dayKey: currentMode === "daily" ? currentDayKey : null
+});
+
 
   loadPlayableList();
 };
@@ -641,10 +651,13 @@ function startOpeningGame(id) {
     .then(res => res.json())
     .then(data => {
       openingClipId = data.clipId;
+      openingDayKey = data.dayKey || null;
+
       openingAnswer = data.answer;
       openingStages = data.stages;  // [{start,end},...]
       openingMaxGuesses = openingStages.length - 1;
       openingImageUrl = data.imageUrl;
+openingDayKey = data.dayKey; // ✅ store it
 
       // Load audio
       openingAudio.src = data.audioUrl;
@@ -712,7 +725,9 @@ openingSubmitBtn.onclick = () => {
           guesses: openingGuesses,
           revealIndex: openingStages.length - 1,
           ended: true,
-          won: true
+          won: true,
+          dayKey: openingMode === "daily" ? openingDayKey : null
+
         });
 
         if (fxWin) { fxWin.classList.remove("active"); void fxWin.offsetWidth; fxWin.classList.add("active"); }
@@ -746,7 +761,9 @@ openingSubmitBtn.onclick = () => {
         guesses: openingGuesses,
         revealIndex,
         ended,
-        won: false
+        won: false,
+        dayKey: openingMode === "daily" ? openingDayKey : null
+
       });
 
       loadOpeningPlayableList();
@@ -786,7 +803,9 @@ openingSkipBtn.onclick = () => {
     guesses: openingGuesses,
     revealIndex,
     ended,
-    won: false
+    won: false,
+    dayKey: openingMode === "daily" ? openingDayKey : null
+
   });
 
   loadOpeningPlayableList();
@@ -889,9 +908,174 @@ function startDailyCountdown(elId, label) {
 startDailyCountdown("daily-countdown", "Next frame in");
 startDailyCountdown("opening-countdown", "Next opening in");
 
+/***********************
+ * Main Menu Stats + Countdown (no hub required)
+ ***********************/
 
-// If you want Anime Frame open by default, uncomment:
-// openAnimeBtn.click();
+function readAllStateSafe() {
+  try {
+    return JSON.parse(localStorage.getItem("anime_dle_state_v1")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function parseDayKeyFromStateId(stateId) {
+  // expects keys like "daily:2025-12-27" or "opening_daily:2025-12-27"
+  const parts = String(stateId).split(":");
+  const id = parts[1] || "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(id)) return id;
+  return null;
+}
+
+function dayKeyToUTCDate(dayKey) {
+  const [y,m,d] = dayKey.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function computeStreaksFromSortedDayKeys(sortedUniqueDayKeys) {
+  // sortedUniqueDayKeys: ["YYYY-MM-DD", ...] already sorted ascending, unique
+  if (!sortedUniqueDayKeys || sortedUniqueDayKeys.length === 0) {
+    return { streak: 0, bestStreak: 0 };
+  }
+
+  let bestStreak = 1;
+  let run = 1;
+
+  // Best streak over all time
+  for (let i = 1; i < sortedUniqueDayKeys.length; i++) {
+    const prev = dayKeyToUTCDate(sortedUniqueDayKeys[i - 1]);
+    const cur = dayKeyToUTCDate(sortedUniqueDayKeys[i]);
+    const diffDays = Math.round((cur - prev) / 86400000);
+
+    if (diffDays === 1) {
+      run++;
+      bestStreak = Math.max(bestStreak, run);
+    } else {
+      run = 1;
+    }
+  }
+
+  // Current streak (count back from most recent)
+  let streak = 1;
+  for (let i = sortedUniqueDayKeys.length - 1; i > 0; i--) {
+    const cur = dayKeyToUTCDate(sortedUniqueDayKeys[i]);
+    const prev = dayKeyToUTCDate(sortedUniqueDayKeys[i - 1]);
+    const diffDays = Math.round((cur - prev) / 86400000);
+
+    if (diffDays === 1) streak++;
+    else break;
+  }
+
+  return { streak, bestStreak };
+}
+
+
+function computeStats(modeKind) {
+  const all = readAllStateSafe();
+
+  let wins = 0;
+  let completed = 0;
+  let fastestWin = null;
+  const dailyWinDays = new Set();
+
+  for (const [key, st] of Object.entries(all)) {
+    if (!st || typeof st !== "object") continue;
+
+    const isOpening = key.startsWith("opening_");
+    if (modeKind === "opening" && !isOpening) continue;
+    if (modeKind === "frame" && isOpening) continue;
+
+    if (st.ended) {
+      completed++;
+
+      if (st.won) {
+        wins++;
+
+        if (typeof st.guesses === "number") {
+          fastestWin = (fastestWin === null) ? st.guesses : Math.min(fastestWin, st.guesses);
+        }
+
+        // Prefer explicit stored dayKey (new system), fall back to parsing key (old system)
+        const dayKey = st.dayKey || parseDayKeyFromStateId(key);
+        if (dayKey) dailyWinDays.add(dayKey);
+      }
+    }
+  }
+
+  // streak + best streak
+  const sorted = Array.from(dailyWinDays).sort();
+  const { streak, bestStreak } = computeStreaksFromSortedDayKeys(sorted);
+
+  return {
+    streak,
+    bestStreak,
+    wins,
+    completed,
+    fastestWin: fastestWin === null ? "—" : `${fastestWin}`
+  };
+}
+
+
+function renderStatsBlock(elId, title, stats) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+
+  el.innerHTML = `
+    <div class="panel" style="padding:14px; border-radius:18px;">
+      <div style="font-weight:900; margin-bottom:10px; opacity:.95;">${title}</div>
+
+      <div class="stats-grid">
+        <div class="stat-pill">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-meta">
+            <div class="stat-value">${stats.streak}</div>
+            <div class="stat-label">Daily streak</div>
+          </div>
+        </div>
+
+<div class="stat-pill">
+  <div class="stat-icon">🧠</div>
+  <div class="stat-meta">
+    <div class="stat-value">${stats.bestStreak}</div>
+    <div class="stat-label">Best streak</div>
+  </div>
+</div>
+
+        <div class="stat-pill">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-meta">
+            <div class="stat-value">${stats.wins}</div>
+            <div class="stat-label">Wins</div>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <div class="stat-icon">✅</div>
+          <div class="stat-meta">
+            <div class="stat-value">${stats.completed}</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-meta">
+            <div class="stat-value">${stats.fastestWin}</div>
+            <div class="stat-label">Fastest win</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function refreshMenuStats() {
+  renderStatsBlock("stats-panel", "Anime by Frame", computeStats("frame"));
+  renderStatsBlock("opening-stats-panel", "Anime by Opening", computeStats("opening"));
+}
+
+
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && ["s", "u"].includes(e.key.toLowerCase())) {
     e.preventDefault();
