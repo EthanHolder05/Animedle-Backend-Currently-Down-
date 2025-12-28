@@ -242,7 +242,7 @@ app.get("/api/game/daily", async (req, res) => {
   const game = getTodaysGame();
   res.json({
     frameId: game.id,
-    dayKey: ymdInTimeZone(new Date(), DAILY_TZ),  // ✅ ADD THIS
+    dayKey: ymdInTimeZone(new Date(), DAILY_TZ),  // ✅ add this
     imageUrl: `${baseUrl(req)}${game.imageUrl}`,
     maxGuesses: game.revealStages.length - 1,
     answer: game.answer,

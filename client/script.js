@@ -7,6 +7,7 @@ let correctAnswer = "";
 let maxGuesses = 4;
 let currentDayKey = null;       // for frame daily
 let openingDayKey = null;       // for opening daily
+let currentDailyDayKey = null;
 
 let currentMode = "daily";      // "daily" | "playable"
 let currentGameId = null;       // playable id
@@ -479,14 +480,13 @@ skipBtn.onclick = () => {
   void frame.offsetWidth;
   frame.classList.add("shake");
 
-  const ended = (stageIndex === revealStages.length - 1);
+  const ended = (guesses >= maxGuesses) || (stageIndex === revealStages.length - 1);
 
   if (ended) {
     status.textContent = `Game over! The answer was: ${correctAnswer}`;
     input.disabled = true;
     submitBtn.disabled = true;
     skipBtn.disabled = true;
-
     triggerLoseFX();
   } else {
     status.textContent = `Skipped (${guesses}/${maxGuesses})`;
@@ -495,16 +495,15 @@ skipBtn.onclick = () => {
   const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
 
   setGameState(currentMode, stateKey, {
-  guesses,
-  revealIndex,
-  ended,
-  won: false,
-  dayKey: currentMode === "daily" ? currentDayKey : null
-});
-
+    guesses,
+    revealIndex: stageIndex,   // ✅ THIS is what you meant
+    ended,
+    won: false
+  });
 
   loadPlayableList();
 };
+
 
 // ANIME OPENING STUFF
 
@@ -818,6 +817,14 @@ openingInput.addEventListener("keydown", (e) => {
   }
 });
 
+// ===== MENU STATS BOOT =====
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    refreshMenuStats();
+  } catch (e) {
+    console.error("Stats failed to render:", e);
+  }
+});
 
 /***********************
  * Initial view
