@@ -48,21 +48,6 @@ export const dailyOpenings = [
 
 export const playableOpenings = [
   {
-    id: 1,
-    answer: "Magi: The Labyrinth of Magic",
-    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
-    audioUrl: "/openings/magi.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop1.jpg"
-  },
-  {
     id: 201,
     answer: "Jojo's Bizarre Adventure",
     aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
@@ -148,6 +133,21 @@ export const playableOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop8.jpg"
+  },
+  {
+    id: 207,
+    answer: "Magi: The Labyrinth of Magic",
+    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
+    audioUrl: "/openings/magi.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop1.jpg"
   }
 ];
 
