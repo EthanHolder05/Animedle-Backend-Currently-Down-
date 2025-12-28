@@ -20,11 +20,11 @@ export const dailyOpenings = [
     aliases: ["cm", "chainsawman","chainsaw man"],
     audioUrl: "/openings/cm.mp3",
     stages: [
-      { start: 0, end: 1.5 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop3.jpg"
@@ -53,11 +53,11 @@ export const playableOpenings = [
     aliases: ["my hero academia", "mha", "my hero"],
     audioUrl: "/openings/mha.mp3",
     stages: [
-      { start: 0, end: 1.5 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop4.jpg"
