@@ -4,23 +4,29 @@
    Theme (ONE source of truth)
    =============================== */
 :root{
-  --bg0:#05070d;
-  --bg1:#0a0f1f;
+  /* Backgrounds */
+  --bg0: #08090d;      /* warm charcoal */
+  --bg1: #0e0f16;      /* deep ink */
 
-  --panelA: rgba(11,17,36,.88);
-  --panelB: rgba(7,10,24,.94);
+  /* Panels */
+  --panelA: rgba(20, 18, 28, 0.92);
+  --panelB: rgba(14, 13, 20, 0.96);
 
-  --text:#e9edff;
-  --muted:#9aa6d8;
+  /* Text */
+  --text: #e6e4ee;     /* soft parchment white */
+  --muted: #a9a3b8;    /* muted lavender-grey */
 
-  --accent:#7a6cff;
-  --accent2:#4dd9ff;
+  /* Accents */
+  --accent: #6b2a3a;   /* dark wine red */
+  --accent2: #8b3a55;  /* warmer red highlight */
 
-  --shadow: 0 20px 55px rgba(0,0,0,.60);
-  --shadow2: 0 12px 30px rgba(0,0,0,.40);
+  /* Shadows */
+  --shadow: 0 22px 55px rgba(0,0,0,.65);
+  --shadow2: 0 14px 34px rgba(0,0,0,.45);
 
   --radius: 18px;
 }
+
 
 /* ===============================
    Base / Layout
@@ -135,7 +141,8 @@ body > *{ position: relative; z-index: 1; }
   align-items:center;
   justify-content:center;
   border-radius: 12px;
-  background: rgba(122,108,255,.16);
+    background: rgba(107,42,58,.25);
+  color: #f0d9e2;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
   font-size: 16px;
 }
@@ -168,10 +175,10 @@ body{
   align-items:center;
 
   background:
-    radial-gradient(circle at 20% 25%, rgba(122,108,255,.18), transparent 55%),
-    radial-gradient(circle at 80% 70%, rgba(77,217,255,.14), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.03), transparent 70%),
-    linear-gradient(180deg, var(--bg0), var(--bg1));
+  radial-gradient(circle at 20% 25%, rgba(139,58,85,.18), transparent 55%),
+  radial-gradient(circle at 80% 70%, rgba(90,80,120,.14), transparent 60%),
+  radial-gradient(circle at 50% 50%, rgba(255,255,255,.02), transparent 70%),
+  linear-gradient(180deg, var(--bg0), var(--bg1));
 }
 /* ===============================
    Ambient background texture layer
@@ -279,12 +286,21 @@ h2{
   transform: none;
 }
 
-.btn-primary{
-  color: #05070d;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  box-shadow: 0 14px 32px rgba(122,108,255,.25), 0 10px 24px rgba(77,217,255,.18);
-  min-width: 92px;
+.btn-primary,
+#daily-btn, #submit, #skip,
+#opening-daily-btn, #opening-submit, #opening-skip,
+#opening-play{
+  color: #f3edf2;
+  background: linear-gradient(
+    135deg,
+    var(--accent),
+    var(--accent2)
+  );
+  box-shadow:
+    0 10px 28px rgba(107,42,58,.35),
+    inset 0 1px 0 rgba(255,255,255,.08);
 }
+
 
 .btn-ghost{
   color: var(--text);
@@ -836,6 +852,7 @@ h2{
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 60%;
   transform: scale(1.08);
   filter: saturate(1.02) contrast(0.96) brightness(0.94);
   transform: scale(1.1);
