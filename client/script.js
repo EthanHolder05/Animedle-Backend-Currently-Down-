@@ -481,6 +481,15 @@ submitBtn.onclick = () => {
     });
 };
 
+const splash = document.getElementById("menu-splash");
+splash.addEventListener("mousemove", e => {
+  const x = (e.offsetX / splash.offsetWidth - 0.5) * 6;
+  const y = (e.offsetY / splash.offsetHeight - 0.5) * 6;
+  splash.querySelector("img").style.transform =
+    `scale(1.08) translate(${x}px, ${y}px)`;
+});
+
+
 /***********************
  * Skip handling
  ***********************/
