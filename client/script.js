@@ -3,7 +3,7 @@
  ***********************/
 
 const RESET_VERSION_KEY = "animedle_reset_version";
-const RESET_VERSION = 1; // bump this to reset again later
+const RESET_VERSION = 2; // bump this to reset again later
 
 (function oneTimeReset(){
   const seen = Number(localStorage.getItem(RESET_VERSION_KEY) || "0");
@@ -516,7 +516,8 @@ skipBtn.onclick = () => {
     guesses,
     revealIndex: stageIndex,   // ✅ THIS is what you meant
     ended,
-    won: false
+    won: false,
+    dayKey: currentMode === "daily" ? currentDayKey : null
   });
 
   loadPlayableList();
@@ -978,7 +979,7 @@ startDailyCountdown("opening-countdown", "Next opening in");
 
 function readAllStateSafe() {
   try {
-    return JSON.parse(localStorage.getItem("anime_dle_state_v1")) || {};
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
   } catch {
     return {};
   }
@@ -1146,8 +1147,3 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
   }
 });
-
-document.addEventListener("DOMContentLoaded", () => {
-  refreshMenuStats();
-});
-
