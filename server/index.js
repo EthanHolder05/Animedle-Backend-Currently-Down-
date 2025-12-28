@@ -148,6 +148,8 @@ app.get("/api/opening/daily", async (req, res) => {
   res.json({
     clipId: game.id,
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
+        imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`, // ✅ add this
+
     maxGuesses: game.stages.length - 1,
     answer: game.answer,
     stages: game.stages
@@ -189,6 +191,8 @@ app.get("/api/opening/playable/:id", async (req, res) => {
 
   res.json({
     clipId: game.id,
+        imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`, // ✅ add this
+
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
     maxGuesses: game.stages.length - 1,
     answer: game.answer,
