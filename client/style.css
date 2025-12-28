@@ -185,6 +185,35 @@ h2{
   opacity: .95;
   text-align: center;
 }
+/* Use one width rule for each page type so borders always align */
+:root{
+  --page-wide: 980px;   /* hub/menu width */
+  --page-game: 720px;   /* game card width */
+}
+
+/* default (menu/hub) */
+.topbar{
+  width: min(var(--page-wide), 100%);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 18px; /* gives breathing room */
+}
+
+/* when you're inside the Frame or Opening pages, match the game card width */
+#anime-frame .topbar,
+#anime-opening .topbar{
+  width: min(var(--page-game), 100%);
+}
+
+/* also make sure the cards match that same width */
+#game-card,
+#opening-game-card{
+  width: min(var(--page-game), 100%);
+  margin: 0 auto;
+}
+
 
 /* ===============================
    Buttons (ONE source of truth)
@@ -685,7 +714,13 @@ button{
 #menu-dashboard{
   text-align: left;
 }
+#opening-reveal-box{
+  margin-top: 24px; /* pushes the reveal down from Back button */
+}
 
+#opening-back-btn{
+  margin-bottom: 8px;
+}
 
 
 
