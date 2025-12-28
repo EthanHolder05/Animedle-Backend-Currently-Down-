@@ -43,6 +43,111 @@ export const dailyOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop9.jpg"
+  },
+  {
+    id: 4,
+    answer: "Oshi No Ko",
+    aliases: ["oshi no ko", "oshi noko"],
+    audioUrl: "/openings/oshinoko.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop10.jpg"
+  },
+  {
+    id: 5,
+    answer: "One Piece",
+    aliases: ["one piece", "op"],
+    audioUrl: "/openings/onepiece.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop11.jpg"
+  },
+  {
+    id: 6,
+    answer: "Bleach",
+    aliases: ["bleach"],
+    audioUrl: "/openings/bleach.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop12.jpg"
+  },
+  {
+    id: 7,
+    answer: "Noragami",
+    aliases: ["noragami"],
+    audioUrl: "/openings/noragami.mp3",
+    stages: [
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop13.jpg"
+  },
+  {
+    id: 8,
+    answer: "Bakemonogatari",
+    aliases: ["bakemonogatari"],
+    audioUrl: "/openings/bakemonogatari.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop14.jpg"
+  },
+  {
+    id: 9,
+    answer: "Cowboy Bebop",
+    aliases: ["cowboy bebop", "cb"],
+    audioUrl: "/openings/cowboybebop.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop15.jpg"
+  },
+  {
+    id: 10,
+    answer: "Sword Art Online",
+    aliases: ["sword art online", "sao"],
+    audioUrl: "/openings/swordartonline.mp3",
+    stages: [
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop16.jpg"
   }
 ];
 
@@ -207,9 +312,9 @@ export const dailyGames = [
   },
   {
     id: 5,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Gachiakuta",
+    aliases: ["gachiakuta", "gachia"],
+    imageUrl: "/images/frame15.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -220,9 +325,9 @@ export const dailyGames = [
   },
   {
     id: 6,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Hunter x Hunter",
+    aliases: ["hunter x hunter", "hxh", "hunter hunter"],
+    imageUrl: "/images/frame16.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -233,9 +338,9 @@ export const dailyGames = [
   },
   {
     id: 7,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Demon Slayer",
+    aliases: ["demon slayer", "ds"],
+    imageUrl: "/images/frame17.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -246,9 +351,9 @@ export const dailyGames = [
   },
   {
     id: 8,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Water Magician",
+    aliases: ["water magician", "wm"],
+    imageUrl: "/images/frame18.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -259,9 +364,9 @@ export const dailyGames = [
   },
   {
     id: 9,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Shangri-La Frontier",
+    aliases: ["shangri-la frontier", "slf", "shangri la frontier", "shangrila"],
+    imageUrl: "/images/frame19.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -272,9 +377,9 @@ export const dailyGames = [
   },
   {
     id: 10,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
+    answer: "Spy x Family",
+    aliases: ["spy x family", "sxf", "spy family"],
+    imageUrl: "/images/frame20.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
