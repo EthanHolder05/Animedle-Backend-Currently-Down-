@@ -55,8 +55,6 @@ function baseUrl(req) {
   const proto = req.get("x-forwarded-proto") || req.protocol;
   return `${proto}://${req.get("host")}`;
 }
-// Daily game (rotates by date)
-const START_DATE = new Date("2025-01-01");
 
 const DAILY_TZ = "America/Chicago"; // <-- change this
 
@@ -90,26 +88,34 @@ function tzDayIndexNow() {
   return dayNumberFromKey(key) - START_DAY_NUM;
 }
 
-
-function dayIndexFor(date) {
-  const msPerDay = 1000 * 60 * 60 * 24;
-  return Math.floor((date - START_DATE) / msPerDay);
-}
-
 function getTodaysGame() {
-  const index = ((tzDayIndexNow() % dailyGames.length) + dailyGames.length) % dailyGames.length;
+  const todayKey = tzDayKeyNow();
+  const index = ((tzDayIndexFromKey(todayKey) % dailyGames.length) + dailyGames.length) % dailyGames.length;
   return dailyGames[index];
 }
-
 
 function getYesterdaysGame() {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const index = ((dayIndexFor(yesterday) % dailyGames.length) + dailyGames.length) % dailyGames.length;
+  const todayKey = tzDayKeyNow();
+  const yesterdayKey = addDaysToDayKey(todayKey, -1);
+  const index = ((tzDayIndexFromKey(yesterdayKey) % dailyGames.length) + dailyGames.length) % dailyGames.length;
   return dailyGames[index];
 }
 
+
+function addDaysToDayKey(dayKey, deltaDays) {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return ymdInTimeZone(dt, "UTC"); // returns YYYY-MM-DD
+}
+
+function tzDayKeyNow() {
+  return ymdInTimeZone(new Date(), DAILY_TZ);
+}
+
+function tzDayIndexFromKey(dayKey) {
+  return dayNumberFromKey(dayKey) - START_DAY_NUM;
+}
 
 // Ensure yesterday's daily is in the archive file (no duplicates)
 let archiveWriteLock = Promise.resolve();
@@ -131,17 +137,18 @@ async function ensureYesterdaysDailyArchived() {
   return archiveWriteLock;
 }
 function getTodaysOpening() {
-  const index = ((tzDayIndexNow() % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
+  const todayKey = tzDayKeyNow();
+  const index = ((tzDayIndexFromKey(todayKey) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
   return dailyOpenings[index];
 }
-
 
 function getYesterdaysOpening() {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const index = ((dayIndexFor(yesterday) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
+  const todayKey = tzDayKeyNow();
+  const yesterdayKey = addDaysToDayKey(todayKey, -1);
+  const index = ((tzDayIndexFromKey(yesterdayKey) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
   return dailyOpenings[index];
 }
+
 
 async function readOpeningArchive() {
   try {

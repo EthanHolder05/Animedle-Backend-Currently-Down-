@@ -1038,23 +1038,11 @@ function computeStats(modeKind) {
   // modeKind: "frame" or "opening"
   const all = readAllStateSafe();
 
-  const completedSet = new Set();
-  const winSet = new Set();
+  let wins = 0;
+  let completed = 0;
+
+  // store dayKey strings like "2025-12-27" for DAILY wins only
   const dailyWinDays = new Set();
-
-  // Detect if user has any "new" daily keys (YYYY-MM-DD).
-  // If yes, we ignore legacy numeric daily keys to avoid double-counting.
-  let hasFrameDayKeys = false;
-  let hasOpeningDayKeys = false;
-
-  for (const key of Object.keys(all)) {
-    if (modeKind === "frame" && key.startsWith("daily:") && /^\d{4}-\d{2}-\d{2}$/.test(key.split(":")[1] || "")) {
-      hasFrameDayKeys = true;
-    }
-    if (modeKind === "opening" && key.startsWith("opening_daily:") && /^\d{4}-\d{2}-\d{2}$/.test(key.split(":")[1] || "")) {
-      hasOpeningDayKeys = true;
-    }
-  }
 
   for (const [key, st] of Object.entries(all)) {
     if (!st || typeof st !== "object") continue;
@@ -1063,96 +1051,48 @@ function computeStats(modeKind) {
     if (modeKind === "opening" && !isOpening) continue;
     if (modeKind === "frame" && isOpening) continue;
 
-    // Only count ended games
-    if (!st.ended) continue;
+    // only count entries that actually ended
+    if (st.ended !== true) continue;
 
-    // Normalize the key we count, so duplicates collapse into one.
-    let countKey = null;
+    completed++;
 
-    if (modeKind === "frame") {
-      // expected:
-      // daily:YYYY-MM-DD  (new)
-      // daily:123         (legacy)
-      // playable:101
-      if (key.startsWith("daily:")) {
-        const idPart = key.split(":")[1] || "";
-        const isDayKey = /^\d{4}-\d{2}-\d{2}$/.test(idPart);
+    if (st.won === true) {
+      wins++;
 
-        if (hasFrameDayKeys && !isDayKey) {
-          // ignore legacy numeric daily keys if we have any dayKeys
-          continue;
-        }
-        countKey = isDayKey ? `daily:${idPart}` : `daily_legacy:${idPart}`;
-      } else if (key.startsWith("playable:")) {
-        const idPart = key.split(":")[1] || "";
-        countKey = `playable:${idPart}`;
-      } else {
-        // unknown key format, ignore
-        continue;
-      }
-    } else {
-      // OPENING mode
-      // expected:
-      // opening_daily:YYYY-MM-DD  (new)
-      // opening_daily:12          (legacy)
-      // opening_playable:201
-      if (key.startsWith("opening_daily:")) {
-        const idPart = key.split(":")[1] || "";
-        const isDayKey = /^\d{4}-\d{2}-\d{2}$/.test(idPart);
-
-        if (hasOpeningDayKeys && !isDayKey) {
-          continue;
-        }
-        countKey = isDayKey ? `opening_daily:${idPart}` : `opening_daily_legacy:${idPart}`;
-      } else if (key.startsWith("opening_playable:")) {
-        const idPart = key.split(":")[1] || "";
-        countKey = `opening_playable:${idPart}`;
-      } else {
-        continue;
-      }
-    }
-
-    // Count completed/wins uniquely
-    completedSet.add(countKey);
-
-    if (st.won) {
-      winSet.add(countKey);
-
-      // streak: only dayKey dailies qualify
-      if (modeKind === "frame" && countKey.startsWith("daily:")) {
-        dailyWinDays.add(countKey.split(":")[1]);
-      }
-      if (modeKind === "opening" && countKey.startsWith("opening_daily:")) {
-        dailyWinDays.add(countKey.split(":")[1]);
+      // IMPORTANT: streak should be based on dayKey saved in state
+      // (because your daily ids are numeric)
+      if (typeof st.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.dayKey)) {
+        dailyWinDays.add(st.dayKey);
       }
     }
   }
 
-  // streak (only works with YYYY-MM-DD entries)
+  // Daily streak (requires dayKey stored in state)
   let streak = 0;
   if (dailyWinDays.size > 0) {
-    const sorted = Array.from(dailyWinDays).sort();
+    const sorted = Array.from(dailyWinDays).sort(); // YYYY-MM-DD sorts correctly
     let i = sorted.length - 1;
+
     let cur = dayKeyToUTCDate(sorted[i]);
     streak = 1;
 
     while (i > 0) {
       const prev = dayKeyToUTCDate(sorted[i - 1]);
       const diffDays = Math.round((cur - prev) / 86400000);
+
       if (diffDays === 1) {
         streak++;
         cur = prev;
         i--;
-      } else break;
+      } else {
+        break;
+      }
     }
   }
 
-  return {
-    streak,
-    wins: winSet.size,
-    completed: completedSet.size
-  };
+  return { streak, wins, completed };
 }
+
 
 
 
