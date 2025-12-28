@@ -269,11 +269,12 @@ function loadPlayableList() {
         badge.textContent = "?";
 
         // If completed, reveal thumb + show completed badge
-        const saved = getGameState("playable", g.id);
-        if (saved && saved.ended) {
-          card.classList.add("completed");
-          badge.textContent = ""; // ✅ remove the ?
-        }
+        const completed = isFramePlayableCompleted(g.id);
+if (completed) {
+  card.classList.add("completed");
+  badge.textContent = "";
+}
+
 
         card.appendChild(img);
         card.appendChild(badge);
@@ -583,6 +584,8 @@ openingPlayBtn.onclick = () => {
 
 openingReplayBtn.onclick = () => openingPlayBtn.onclick();
 
+
+
 function loadOpeningPlayableList() {
   fetch(`${serverURL}/api/opening/playable`)
     .then(res => res.json())
@@ -605,11 +608,12 @@ function loadOpeningPlayableList() {
         badge.className = "playable-badge";
         badge.textContent = "?";
 
-        const saved = getGameState("opening_playable", g.id);
-        if (saved && saved.ended) {
-          card.classList.add("completed");
-          badge.textContent = "";
-        }
+       const completed = isOpeningPlayableCompleted(g.id);
+if (completed) {
+  card.classList.add("completed");
+  badge.textContent = "";
+}
+
 
         card.appendChild(img);
         card.appendChild(badge);
@@ -618,6 +622,41 @@ function loadOpeningPlayableList() {
     })
     .catch(err => console.error("Failed to load opening list:", err));
 }
+
+function isDayKey(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+}
+
+// FRAME: find if a daily is completed, supporting both legacy numeric id and dayKey id.
+function isFrameDailyCompleted(dailyIdOrDayKey) {
+  // try direct
+  const a = getGameState("daily", dailyIdOrDayKey);
+  if (a && a.ended) return true;
+
+  // if we were given a numeric id, also try dayKey variant if you stored it that way
+  // (you can only do this if your backend returns dayKey somewhere; otherwise skip)
+  // So we just fall back to checking any daily:* that ended for that id isn't possible safely.
+  return false;
+}
+
+// OPENING daily completed check
+function isOpeningDailyCompleted(dailyIdOrDayKey) {
+  const mode = "opening_daily";
+  const a = getGameState(mode, dailyIdOrDayKey);
+  return !!(a && a.ended);
+}
+
+// PLAYABLE checks are simple:
+function isFramePlayableCompleted(id) {
+  const st = getGameState("playable", id);
+  return !!(st && st.ended);
+}
+
+function isOpeningPlayableCompleted(id) {
+  const st = getGameState("opening_playable", id);
+  return !!(st && st.ended);
+}
+
 
 function startOpeningGame(id) {
   openingHub.style.display = "none";
@@ -977,14 +1016,27 @@ function computeStreaksFromSortedDayKeys(sortedUniqueDayKeys) {
   return { streak, bestStreak };
 }
 
-
 function computeStats(modeKind) {
+  // modeKind: "frame" or "opening"
   const all = readAllStateSafe();
 
-  let wins = 0;
-  let completed = 0;
-  let fastestWin = null;
+  const completedSet = new Set();
+  const winSet = new Set();
   const dailyWinDays = new Set();
+
+  // Detect if user has any "new" daily keys (YYYY-MM-DD).
+  // If yes, we ignore legacy numeric daily keys to avoid double-counting.
+  let hasFrameDayKeys = false;
+  let hasOpeningDayKeys = false;
+
+  for (const key of Object.keys(all)) {
+    if (modeKind === "frame" && key.startsWith("daily:") && /^\d{4}-\d{2}-\d{2}$/.test(key.split(":")[1] || "")) {
+      hasFrameDayKeys = true;
+    }
+    if (modeKind === "opening" && key.startsWith("opening_daily:") && /^\d{4}-\d{2}-\d{2}$/.test(key.split(":")[1] || "")) {
+      hasOpeningDayKeys = true;
+    }
+  }
 
   for (const [key, st] of Object.entries(all)) {
     if (!st || typeof st !== "object") continue;
@@ -993,35 +1045,98 @@ function computeStats(modeKind) {
     if (modeKind === "opening" && !isOpening) continue;
     if (modeKind === "frame" && isOpening) continue;
 
-    if (st.ended) {
-      completed++;
+    // Only count ended games
+    if (!st.ended) continue;
 
-      if (st.won) {
-        wins++;
+    // Normalize the key we count, so duplicates collapse into one.
+    let countKey = null;
 
-        if (typeof st.guesses === "number") {
-          fastestWin = (fastestWin === null) ? st.guesses : Math.min(fastestWin, st.guesses);
+    if (modeKind === "frame") {
+      // expected:
+      // daily:YYYY-MM-DD  (new)
+      // daily:123         (legacy)
+      // playable:101
+      if (key.startsWith("daily:")) {
+        const idPart = key.split(":")[1] || "";
+        const isDayKey = /^\d{4}-\d{2}-\d{2}$/.test(idPart);
+
+        if (hasFrameDayKeys && !isDayKey) {
+          // ignore legacy numeric daily keys if we have any dayKeys
+          continue;
         }
+        countKey = isDayKey ? `daily:${idPart}` : `daily_legacy:${idPart}`;
+      } else if (key.startsWith("playable:")) {
+        const idPart = key.split(":")[1] || "";
+        countKey = `playable:${idPart}`;
+      } else {
+        // unknown key format, ignore
+        continue;
+      }
+    } else {
+      // OPENING mode
+      // expected:
+      // opening_daily:YYYY-MM-DD  (new)
+      // opening_daily:12          (legacy)
+      // opening_playable:201
+      if (key.startsWith("opening_daily:")) {
+        const idPart = key.split(":")[1] || "";
+        const isDayKey = /^\d{4}-\d{2}-\d{2}$/.test(idPart);
 
-        // Prefer explicit stored dayKey (new system), fall back to parsing key (old system)
-        const dayKey = st.dayKey || parseDayKeyFromStateId(key);
-        if (dayKey) dailyWinDays.add(dayKey);
+        if (hasOpeningDayKeys && !isDayKey) {
+          continue;
+        }
+        countKey = isDayKey ? `opening_daily:${idPart}` : `opening_daily_legacy:${idPart}`;
+      } else if (key.startsWith("opening_playable:")) {
+        const idPart = key.split(":")[1] || "";
+        countKey = `opening_playable:${idPart}`;
+      } else {
+        continue;
+      }
+    }
+
+    // Count completed/wins uniquely
+    completedSet.add(countKey);
+
+    if (st.won) {
+      winSet.add(countKey);
+
+      // streak: only dayKey dailies qualify
+      if (modeKind === "frame" && countKey.startsWith("daily:")) {
+        dailyWinDays.add(countKey.split(":")[1]);
+      }
+      if (modeKind === "opening" && countKey.startsWith("opening_daily:")) {
+        dailyWinDays.add(countKey.split(":")[1]);
       }
     }
   }
 
-  // streak + best streak
-  const sorted = Array.from(dailyWinDays).sort();
-  const { streak, bestStreak } = computeStreaksFromSortedDayKeys(sorted);
+  // streak (only works with YYYY-MM-DD entries)
+  let streak = 0;
+  if (dailyWinDays.size > 0) {
+    const sorted = Array.from(dailyWinDays).sort();
+    let i = sorted.length - 1;
+    let cur = dayKeyToUTCDate(sorted[i]);
+    streak = 1;
+
+    while (i > 0) {
+      const prev = dayKeyToUTCDate(sorted[i - 1]);
+      const diffDays = Math.round((cur - prev) / 86400000);
+      if (diffDays === 1) {
+        streak++;
+        cur = prev;
+        i--;
+      } else break;
+    }
+  }
 
   return {
     streak,
-    bestStreak,
-    wins,
-    completed,
-    fastestWin: fastestWin === null ? "—" : `${fastestWin}`
+    wins: winSet.size,
+    completed: completedSet.size
   };
 }
+
+
 
 
 function renderStatsBlock(elId, title, stats) {
@@ -1041,14 +1156,6 @@ function renderStatsBlock(elId, title, stats) {
           </div>
         </div>
 
-<div class="stat-pill">
-  <div class="stat-icon">🧠</div>
-  <div class="stat-meta">
-    <div class="stat-value">${stats.bestStreak}</div>
-    <div class="stat-label">Best streak</div>
-  </div>
-</div>
-
         <div class="stat-pill">
           <div class="stat-icon">🏆</div>
           <div class="stat-meta">
@@ -1064,18 +1171,11 @@ function renderStatsBlock(elId, title, stats) {
             <div class="stat-label">Completed</div>
           </div>
         </div>
-
-        <div class="stat-pill">
-          <div class="stat-icon">⚡</div>
-          <div class="stat-meta">
-            <div class="stat-value">${stats.fastestWin}</div>
-            <div class="stat-label">Fastest win</div>
-          </div>
-        </div>
       </div>
     </div>
   `;
 }
+
 
 function refreshMenuStats() {
   renderStatsBlock("stats-panel", "Anime by Frame", computeStats("frame"));

@@ -68,7 +68,7 @@ body > *{ position: relative; z-index: 1; }
 /* ===== MENU DASHBOARD + STATS ===== */
 #menu-dashboard{
   width: min(980px, 100%);
-  margin: 0 0 18px;
+  margin-top: 18px;
 }
 
 .dash-card{
