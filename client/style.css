@@ -4,55 +4,30 @@
    Theme
    =============================== */
 :root{
-  /* Backgrounds */
   --bg0: #0b0a0d;        /* ink-black */
   --bg1: #141218;        /* warm charcoal */
 
-  /* Panels */
   --panelA: rgba(26, 24, 30, 0.94);
   --panelB: rgba(18, 17, 22, 0.98);
 
-  /* Text */
   --text: #e9e3d6;       /* parchment */
   --muted: #b9b2a4;      /* aged paper */
 
-  /* Accents (seal wax / ink red) */
-  --accent: #7a2f3b;
-  --accent2: #5e2430;
+  --accent: #7a2f3b;     /* wax red */
+  --accent2: #5e2430;    /* deeper wax */
+  --border: rgba(233,227,214,.10);
 
-  /* Shadows */
   --shadow: 0 22px 55px rgba(0,0,0,.65);
   --shadow2: 0 14px 34px rgba(0,0,0,.45);
 
   --radius: 18px;
 }
 
-/* ===============================
-   Base / Layout
-   =============================== */
 *{ box-sizing: border-box; }
 
-body{
-  margin:0;
-  min-height:100vh;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  color: var(--text);
-
-  font-size: clamp(14px, 1.6vw, 16px);
-  padding: clamp(18px, 3vw, 44px) clamp(12px, 3vw, 20px);
-
-  display:flex;
-  flex-direction: column;
-  align-items:center;
-
-  background:
-    radial-gradient(circle at 30% 20%, rgba(122,47,59,.18), transparent 55%),
-    radial-gradient(circle at 70% 75%, rgba(90,80,60,.14), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(255,245,220,.025), transparent 70%),
-    linear-gradient(180deg, var(--bg0), var(--bg1));
-}
-
-/* Ambient paper texture layer */
+/* ===============================
+   Background (paper-ish)
+   =============================== */
 body::before{
   content:"";
   position: fixed;
@@ -63,8 +38,8 @@ body::before{
   background:
     linear-gradient(rgba(255,245,220,.020) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,245,220,.014) 1px, transparent 1px),
-    radial-gradient(circle at 20% 20%, rgba(122,47,59,.10), transparent 58%),
-    radial-gradient(circle at 80% 70%, rgba(90,80,60,.09), transparent 62%),
+    radial-gradient(circle at 18% 18%, rgba(122,47,59,.12), transparent 58%),
+    radial-gradient(circle at 82% 70%, rgba(90,80,60,.10), transparent 62%),
     linear-gradient(135deg, rgba(255,245,220,.018), transparent 45%);
 
   background-size:
@@ -81,10 +56,9 @@ body::before{
 
 @keyframes gridDrift{
   0%{ transform: translate3d(0,0,0); filter: hue-rotate(0deg); }
-  100%{ transform: translate3d(-64px, -64px, 0); filter: hue-rotate(8deg); }
+  100%{ transform: translate3d(-64px, -64px, 0); filter: hue-rotate(6deg); }
 }
 
-/* Subtle motion overlay (kept muted, not neon) */
 body::after{
   content:"";
   position: fixed;
@@ -93,21 +67,60 @@ body::after{
   z-index: 0;
 
   background:
-    radial-gradient(circle at 30% 20%, rgba(122,47,59,.08), transparent 55%),
-    radial-gradient(circle at 70% 75%, rgba(90,80,60,.07), transparent 60%),
-    linear-gradient(180deg, rgba(5,7,13,.25), rgba(5,7,13,.45));
+    radial-gradient(circle at 30% 20%, rgba(122,47,59,.10), transparent 55%),
+    radial-gradient(circle at 70% 75%, rgba(90,80,60,.08), transparent 60%),
+    linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.35));
 
   opacity: .55;
   animation: cursedFog 22s ease-in-out infinite alternate;
 }
 
 @keyframes cursedFog{
-  0%{ filter: hue-rotate(0deg); opacity: .55; }
+  0%{ filter: hue-rotate(0deg); opacity: .50; }
   100%{ filter: hue-rotate(6deg); opacity: .65; }
 }
 
-/* keep content above overlays */
+body{
+  margin:0;
+  min-height:100vh;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--text);
+  font-size: clamp(14px, 1.6vw, 16px);
+  padding: clamp(18px, 3vw, 44px) clamp(12px, 3vw, 20px);
+
+  display:flex;
+  flex-direction: column;
+  align-items:center;
+
+  background:
+    radial-gradient(circle at 30% 20%, rgba(122,47,59,.18), transparent 55%),
+    radial-gradient(circle at 70% 75%, rgba(90,80,60,.14), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(255,245,220,.025), transparent 70%),
+    linear-gradient(180deg, var(--bg0), var(--bg1));
+}
+
+/* ensure content above background layers */
 body > *{ position: relative; z-index: 1; }
+
+/* ===============================
+   GLOBAL CENTER FIX (your main issue)
+   =============================== */
+#menu,
+#anime-frame,
+#anime-opening{
+  width: 100%;
+}
+
+.topbar,
+#hub,
+#opening-hub,
+#game-card,
+#opening-game-card,
+#menu-dashboard,
+#menu-splash{
+  margin-left: auto;
+  margin-right: auto;
+}
 
 /* ===============================
    Typography
@@ -118,221 +131,165 @@ h1{
   font-weight: 900;
   letter-spacing: .5px;
   text-align: center;
-  text-shadow:
-    0 14px 45px rgba(0,0,0,.70),
-    0 0 18px rgba(122,47,59,.16);
+  text-shadow: 0 14px 45px rgba(0,0,0,.70);
 }
-
 h2{
   margin: 10px 0 8px;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: .2px;
 }
 
 /* ===============================
-   Reusable panel look
+   Panels / Cards
    =============================== */
-.panel{
-  background: linear-gradient(180deg, var(--panelA), var(--panelB));
-  border: 1px solid rgba(255,245,220,.10);
-  border-radius: 22px;
-  box-shadow:
-    var(--shadow),
-    0 18px 40px rgba(0,0,0,.55),
-    inset 0 1px 0 rgba(255,255,255,.06);
-  backdrop-filter: blur(10px);
-}
-
-/* ===============================
-   Menu dashboard + stats
-   =============================== */
-#menu-dashboard{
-  width: min(980px, 100%);
-  margin-top: 18px;
-}
-
+.panel,
+#hub, #opening-hub,
+#game-card, #opening-game-card,
 .dash-card{
   background: linear-gradient(180deg, var(--panelA), var(--panelB));
-  border: 1px solid rgba(255,245,220,.10);
+  border: 1px solid rgba(233,227,214,.10);
   border-radius: 22px;
   box-shadow: var(--shadow);
-  padding: 18px;
   backdrop-filter: blur(10px);
 }
 
-.dash-title{
-  font-weight: 900;
-  font-size: 18px;
-  margin-bottom: 6px;
-}
-
-.dash-sub{
-  color: var(--muted);
-  font-weight: 800;
-  margin: 10px 0 12px;
-}
-
-.stats-blocks{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-@media (max-width: 760px){
-  .stats-blocks{ grid-template-columns: 1fr; }
-}
-
-.stats-grid{
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-/* If there's an odd last stat, center it */
-.stats-grid .stat-pill:last-child:nth-child(odd){
-  grid-column: 1 / -1;
-  justify-self: center;
-  max-width: 260px;
-  transform: scale(1.03);
-}
-
-.stat-pill{
+#hub, #opening-hub{
+  width: min(980px, 100%);
   display:flex;
-  align-items:center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  border: 1px solid rgba(255,245,220,.10);
-  background: rgba(255,245,220,.03);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding: 22px;
 }
 
-.stat-icon{
-  width: 34px;
-  height: 34px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-radius: 12px;
-  background: rgba(122,47,59,.25);
-  color: #f0dfc8;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
-  font-size: 16px;
-}
-
-.stat-value{
-  font-weight: 900;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.stat-label{
-  color: var(--muted);
-  font-weight: 750;
-  font-size: 12px;
-  margin-top: 2px;
+#game-card, #opening-game-card{
+  width: min(720px, 100%);
+  padding: 26px;
+  text-align:center;
 }
 
 /* ===============================
-   Buttons + Inputs
+   Topbar
+   =============================== */
+.topbar{
+  width: min(980px, 100%);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.topbar-title{
+  font-weight: 900;
+  opacity: .95;
+  text-align: center;
+}
+
+/* ===============================
+   Buttons (ONE source of truth)
    =============================== */
 #daily-btn, #submit, #skip,
 #opening-daily-btn, #opening-submit, #opening-skip,
-#opening-play{
+#opening-play, #opening-replay{
   appearance:none;
-  border:0;
+  border: 1px solid rgba(233,227,214,.10);
   padding: 12px 16px;
   border-radius: 12px;
   font-weight: 900;
   font-size: 16px;
   cursor:pointer;
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
 
-  color: #f2eadb;
+#daily-btn, #submit, #skip,
+#opening-daily-btn, #opening-submit, #opening-skip,
+#opening-play{
+  color: #f2eadb; /* FIX: no more black text */
   background: linear-gradient(180deg, var(--accent), var(--accent2));
   box-shadow:
     0 10px 24px rgba(122,47,59,.35),
     inset 0 1px 0 rgba(255,255,255,.10);
   text-shadow: 0 1px 0 rgba(0,0,0,.35);
-  min-width: 92px;
+}
+
+#opening-replay,
+#back-btn, #opening-back-btn,
+#back-to-menu, #opening-back-to-menu{
+  color: var(--text);
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(233,227,214,.12);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-weight: 800;
 }
 
 #daily-btn:hover, #submit:hover, #skip:hover,
 #opening-daily-btn:hover, #opening-submit:hover, #opening-skip:hover,
-#opening-play:hover{
+#opening-play:hover, #opening-replay:hover,
+#back-btn:hover, #opening-back-btn:hover,
+#back-to-menu:hover, #opening-back-to-menu:hover{
   transform: translateY(-1px);
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
 #daily-btn:active, #submit:active, #skip:active,
 #opening-daily-btn:active, #opening-submit:active, #opening-skip:active,
-#opening-play:active{
-  transform: translateY(0px) scale(.99);
+#opening-play:active, #opening-replay:active,
+#back-btn:active, #opening-back-btn:active,
+#back-to-menu:active, #opening-back-to-menu:active{
+  transform: translateY(0) scale(.99);
 }
 
 #daily-btn:disabled, #submit:disabled, #skip:disabled,
 #opening-daily-btn:disabled, #opening-submit:disabled, #opening-skip:disabled,
-#opening-play:disabled{
+#opening-play:disabled, #opening-replay:disabled{
   opacity: .6;
   cursor: not-allowed;
   filter: none;
   transform: none;
 }
 
-/* Ghost buttons */
-.ghost-btn,
-#back-btn, #opening-back-btn,
-#back-to-menu, #opening-back-to-menu,
-#opening-replay{
-  appearance:none;
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-weight: 800;
-  font-size: 16px;
-  cursor:pointer;
-  transition: transform .15s ease, filter .15s ease;
-
-  color: var(--text);
-  background: rgba(255,245,220,.04);
-  border: 1px solid rgba(255,245,220,.12);
-}
-
-.ghost-btn:hover,
-#back-btn:hover, #opening-back-btn:hover,
-#back-to-menu:hover, #opening-back-to-menu:hover,
-#opening-replay:hover{
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-}
-
+/* ===============================
+   Inputs
+   =============================== */
 #guess, #opening-guess{
   width: min(520px, 100%);
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255,245,220,.18);
-  background: rgba(5,7,13,.35);
+  border: 1px solid rgba(233,227,214,.16);
+  background: rgba(5,7,13,.45);
   color: var(--text);
   outline: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
   font-weight: 650;
 }
-
-#guess::placeholder, #opening-guess::placeholder{
-  color: rgba(233,227,214,.55);
-}
-
+#guess::placeholder, #opening-guess::placeholder{ color: rgba(233,227,214,.55); }
 #guess:focus, #opening-guess:focus{
-  border-color: rgba(122,47,59,.55);
+  border-color: rgba(233,227,214,.30);
   box-shadow: 0 0 0 4px rgba(122,47,59,.18);
 }
 
-/* ===============================
-   Main Menu (Minigame Hub)
-   =============================== */
-#menu{
-  width: min(980px, 100%);
-  margin-top: 12px;
+.controls{
+  display:flex;
+  gap: 12px;
+  justify-content:center;
+  align-items:center;
+  flex-wrap: wrap;
+  margin-top: 4px;
 }
+
+#status, #opening-status, #opening-result{
+  margin: 14px 0 10px;
+  min-height: 22px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+/* ===============================
+   Menu grid
+   =============================== */
+#menu{ width: min(980px, 100%); margin-top: 12px; }
 
 .menu-grid{
   width: 100%;
@@ -342,8 +299,8 @@ h2{
 }
 
 .menu-tile{
-  border: 1px solid rgba(255,245,220,.10);
-  background: linear-gradient(180deg, rgba(255,245,220,.06), rgba(255,245,220,.02));
+  border: 1px solid rgba(233,227,214,.10);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
   border-radius: var(--radius);
   padding: 18px;
   text-align: left;
@@ -352,98 +309,137 @@ h2{
   box-shadow: var(--shadow2);
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
-
 .menu-tile:hover{
   transform: translateY(-2px);
-  box-shadow:
-    0 16px 38px rgba(0,0,0,.55),
-    0 0 0 1px rgba(122,47,59,.18);
   filter: brightness(1.03);
 }
-
 .menu-tile.disabled{
   opacity: 0.55;
   cursor: not-allowed;
   filter: none;
 }
+.tile-title{ font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.tile-sub{ color: var(--muted); font-weight: 650; line-height: 1.3; }
 
-.tile-title{
-  font-size: 18px;
-  font-weight: 900;
-  margin-bottom: 6px;
-}
+/* ===============================
+   Stats dashboard
+   =============================== */
+#menu-dashboard{ width: min(980px, 100%); margin-top: 18px; }
 
-.tile-sub{
-  color: var(--muted);
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-/* Topbar */
-.topbar{
-  width: min(980px, 100%);
+.stats-blocks{
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 760px){ .stats-blocks{ grid-template-columns: 1fr; } }
+
+.stats-grid{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  margin-bottom: 16px;
 }
 
-.topbar-title{
-  font-weight: 900;
-  letter-spacing: .2px;
-  opacity: 0.95;
-  text-align: center;
+.stat-pill{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(233,227,214,.10);
+  background: rgba(255,255,255,.04);
+}
+.stat-icon{
+  width: 34px;
+  height: 34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius: 12px;
+  background: rgba(122,47,59,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  font-size: 16px;
+}
+.stat-value{ font-weight: 900; font-size: 18px; line-height: 1; }
+.stat-label{ color: var(--muted); font-weight: 750; font-size: 12px; margin-top: 2px; }
+
+/* ===============================
+   Splash
+   =============================== */
+#menu-splash{
+  width: min(980px, 100%);
+  height: 220px;
+  margin: 18px auto 22px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow:
+    0 18px 45px rgba(0,0,0,.45),
+    inset 0 0 0 1px rgba(233,227,214,.08);
+  background: #000;
+}
+
+#menu-splash img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%; /* tweak this to “lower” the important part */
+  transform: scale(1.08);
+  filter: saturate(1.02) contrast(0.96) brightness(0.94);
+  animation: splashFloat 24s ease-in-out infinite alternate;
+}
+
+@keyframes splashFloat{
+  0%{ transform: scale(1.06) translateY(0); }
+  100%{ transform: scale(1.10) translateY(-10px); }
+}
+
+@media (max-width: 520px){
+  #menu-splash{ height: 160px; }
 }
 
 /* ===============================
-   Hub + Playable rail (horizontal + fades)
+   Horizontal “Previous Frames/Openings” rail + fade masks
    =============================== */
-#hub,
-#opening-hub{
-  width: min(980px, 100%);
-  display:flex;
-  flex-direction: column;
-  align-items: stretch; /* IMPORTANT: fixes off-center rails */
-  gap: 18px;
-
-  padding: 22px;
-  background: linear-gradient(180deg, var(--panelA), var(--panelB));
-  border: 1px solid rgba(255,245,220,.10);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-}
-
-/* Wrap the list in <div class="playable-rail"> ... </div> */
-.playable-rail{
-  width: 100%;
-  position: relative;
-}
-
-.playable-container{
+#playable-list,
+#opening-playable-list{
   display: flex;
   gap: 16px;
   width: 100%;
-  max-width: 100%;
-
   overflow-x: auto;
   overflow-y: hidden;
-
-  scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
+  padding: 10px 10px 14px;
 
-  /* padding matches fade width so cards don't hide under fades */
-  padding: 8px 50px 14px;
-
-  /* Hide scrollbar (no gross bar) */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  /* Hide scrollbars everywhere */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge */
 }
-.playable-container::-webkit-scrollbar{
-  height: 0;
+#playable-list::-webkit-scrollbar,
+#opening-playable-list::-webkit-scrollbar{
+  display: none; /* Chrome/Safari */
 }
 
+/* Fade mask (no wrapper needed) */
+#playable-list,
+#opening-playable-list{
+  --fade: 56px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+/* Cards inside rail */
 .playable-card{
   flex: 0 0 180px;
   height: 96px;
@@ -451,14 +447,12 @@ h2{
   padding: 0;
   border-radius: 16px;
   overflow:hidden;
-  background: rgba(255,245,220,.03);
+  background: rgba(255,255,255,.03);
   box-shadow: var(--shadow2);
   cursor:pointer;
   position:relative;
   transition: transform .18s ease, box-shadow .18s ease;
-  scroll-snap-align: start;
 }
-
 .playable-card:hover{
   transform: translateY(-2px);
   box-shadow: 0 16px 38px rgba(0,0,0,.50);
@@ -485,67 +479,24 @@ h2{
   font-size: 34px;
   font-weight: 900;
   color: rgba(255,255,255,.88);
-  background: radial-gradient(circle at 50% 35%, rgba(255,245,220,.10), rgba(0,0,0,.30));
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.10), rgba(0,0,0,.30));
   text-shadow: 0 10px 25px rgba(0,0,0,.60);
   pointer-events:none;
 }
 
 /* Completed reveal */
-.playable-card.completed .playable-thumb{
-  filter: none;
-  transform: none;
-}
+.playable-card.completed .playable-thumb{ filter: none; transform: none; }
 .playable-card.completed .playable-badge{
   background: rgba(0, 0, 0, 0.35);
   font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.3px;
 }
-.playable-card.completed .playable-badge::before{
-  content: "✓ Completed";
-}
-
-/* Fade masks */
-.playable-rail::before,
-.playable-rail::after{
-  content:"";
-  position:absolute;
-  top: 0;
-  bottom: 0;
-  width: 44px;
-  pointer-events: none;
-  z-index: 2;
-  opacity: .9;
-}
-
-.playable-rail::before{
-  left: 0;
-  background: linear-gradient(to right, var(--panelB), rgba(18,17,22,0));
-}
-
-.playable-rail::after{
-  right: 0;
-  background: linear-gradient(to left, var(--panelB), rgba(18,17,22,0));
-}
+.playable-card.completed .playable-badge::before{ content: "✓ Completed"; }
 
 /* ===============================
-   Game cards
+   Frame image / FX
    =============================== */
-#game-card,
-#opening-game-card{
-  width: min(720px, 100%);
-  padding: 26px;
-  text-align:center;
-  position: relative;
-
-  background: linear-gradient(180deg, var(--panelA), var(--panelB));
-  border: 1px solid rgba(255,245,220,.10);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-}
-
-/* Frame image container */
 #image-container{
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -557,13 +508,10 @@ h2{
   display:flex;
   align-items:center;
   justify-content:center;
-  border: 1px solid rgba(255,245,220,.10);
-  background:
-    radial-gradient(circle at 50% 45%, rgba(122,47,59,.12), transparent 60%),
-    rgba(0,0,0,.25);
+  border: 1px solid rgba(233,227,214,.10);
+  background: rgba(0,0,0,.25);
 }
 
-/* Flash-free frame loading */
 #frame{
   width: 100%;
   height: 100%;
@@ -573,36 +521,14 @@ h2{
 
   opacity: 0;
   transition: clip-path .35s ease, -webkit-clip-path .35s ease, opacity .15s ease;
-
   user-select: none;
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
   pointer-events: auto;
 }
-
 #frame.ready{ opacity: 1; }
 #frame.no-clip-anim{ transition: opacity .15s ease; }
 
-/* Controls row */
-.controls{
-  display:flex;
-  gap: 12px;
-  justify-content:center;
-  align-items:center;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
-#status,
-#opening-status,
-#opening-result{
-  margin: 14px 0 10px;
-  min-height: 22px;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-/* Animations */
 @keyframes shake{
   0%{ transform: translateX(0); }
   25%{ transform: translateX(-6px); }
@@ -614,18 +540,10 @@ h2{
 
 .correct-glow{
   box-shadow:
-    0 0 30px rgba(108,255,201,.30),
+    0 0 30px rgba(233,227,214,.12),
     0 0 70px rgba(122,47,59,.18);
 }
 
-.lose-dim{
-  filter: grayscale(.25) brightness(.9);
-  transition: filter .25s ease;
-}
-
-/* ===============================
-   Win/Lose FX overlays
-   =============================== */
 #fx-win, #fx-lose{
   position: fixed;
   inset: 0;
@@ -633,138 +551,31 @@ h2{
   opacity: 0;
   z-index: 9999;
 }
-
 #fx-win.active{
   opacity: 1;
   animation: winFlash 650ms ease-out forwards;
   background:
-    radial-gradient(circle at 50% 55%, rgba(255,245,220,.14), transparent 55%),
+    radial-gradient(circle at 50% 55%, rgba(233,227,214,.14), transparent 55%),
     radial-gradient(circle at 50% 55%, rgba(122,47,59,.14), transparent 65%);
 }
-
 @keyframes winFlash{
   0%{ opacity: 0; transform: scale(0.98); }
   12%{ opacity: 1; }
   100%{ opacity: 0; transform: scale(1); }
 }
-
 #fx-lose.active{
   opacity: 1;
   animation: loseFlash 700ms ease-out forwards;
-  background:
-    radial-gradient(circle at 50% 55%, rgba(0,0,0,.55), rgba(0,0,0,.85)),
-    linear-gradient(120deg, transparent 0 45%, rgba(122,47,59,.18) 48%, transparent 54%),
-    linear-gradient(120deg, transparent 0 52%, rgba(122,47,59,.22) 55%, transparent 61%);
+  background: radial-gradient(circle at 50% 55%, rgba(0,0,0,.55), rgba(0,0,0,.85));
 }
-
 @keyframes loseFlash{
   0%{ opacity: 0; }
   15%{ opacity: 1; }
   100%{ opacity: 0; }
 }
-
-.win-pop{ animation: winPop 420ms ease-out; }
-@keyframes winPop{
-  0%{ transform: scale(1); }
-  35%{ transform: scale(1.02); }
-  100%{ transform: scale(1); }
-}
-
-/* ===============================
-   Countdown pill
-   =============================== */
-.countdown{
-  margin-top: 6px;
-  color: var(--muted);
-  font-weight: 800;
-  letter-spacing: .2px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,245,220,.12);
-  background: rgba(255,245,220,.04);
-  box-shadow: 0 10px 24px rgba(0,0,0,.25);
-}
-
-/* ===============================
-   Reveal box (Opening mode)
-   =============================== */
-.reveal-box{
-  margin-top: 16px;
-  padding: 16px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255,245,220,.06), rgba(255,245,220,.02));
-  border: 1px solid rgba(255,245,220,.10);
-  box-shadow: 0 12px 30px rgba(0,0,0,.35);
-  text-align: left;
-  width: 100%;
-}
-
-.reveal-title{
-  font-weight: 900;
-  margin-bottom: 10px;
-  letter-spacing: .2px;
-  color: var(--text);
-}
-
-.reveal-img{
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 1px solid rgba(255,245,220,.10);
-  box-shadow: 0 10px 24px rgba(0,0,0,.35);
-}
-
-/* ===============================
-   Menu Splash Art
-   =============================== */
-#menu-splash{
-  width: min(980px, 100%);
-  height: 220px;
-  margin: 18px auto 22px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
-  box-shadow:
-    0 18px 45px rgba(0,0,0,.45),
-    inset 0 0 0 1px rgba(255,245,220,.08);
-  background: #000;
-}
-
-#menu-splash img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 32%;
-  filter: saturate(1.02) contrast(0.96) brightness(0.94);
-  transform: scale(1.10);
-  animation: splashFloat 24s ease-in-out infinite alternate;
-}
-
-.splash-overlay{
-  position:absolute;
-  inset:0;
-  display:flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 18px 20px;
-}
-
-.splash-title{
-  font-weight: 900;
-  font-size: clamp(18px, 3.5vw, 24px);
-  text-shadow: 0 10px 30px rgba(0,0,0,.7);
-}
-
-.splash-sub{
-  color: var(--muted);
-  font-weight: 700;
-  font-size: 13px;
-}
-
-@keyframes splashFloat{
-  0%{ transform: scale(1.08) translateY(0); }
-  100%{ transform: scale(1.12) translateY(-10px); }
+.lose-dim{
+  filter: grayscale(.25) brightness(.9);
+  transition: filter .25s ease;
 }
 
 /* ===============================
@@ -773,13 +584,7 @@ h2{
 @media (max-width: 520px){
   #hub, #opening-hub{ padding: 16px; }
   #game-card, #opening-game-card{ padding: 16px; }
-
   .controls{ gap: 10px; }
-
-  .playable-card{
-    flex: 0 0 160px;
-    height: 88px;
-  }
-
-  #menu-splash{ height: 160px; }
+  .playable-card{ flex: 0 0 160px; height: 88px; }
+  #playable-list, #opening-playable-list{ --fade: 34px; }
 }
