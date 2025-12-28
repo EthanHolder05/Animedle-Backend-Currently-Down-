@@ -95,22 +95,6 @@ document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
 });
 
-function wheelToHorizontal(el) {
-  if (!el) return;
-  el.addEventListener("wheel", (e) => {
-    // If user is trying to scroll vertically, convert to horizontal.
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    }
-  }, { passive: false });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  wheelToHorizontal(document.getElementById("playable-list"));
-  wheelToHorizontal(document.getElementById("opening-playable-list"));
-});
-
 function loadFrameImage(url, clipStage) {
   // Hide + prevent clip-path animation from old (possibly fully revealed) state
   frame.classList.remove("ready");
@@ -232,10 +216,14 @@ openAnimeBtn.onclick = () => {
   animeFrame.style.display = "block";
   hub.style.display = "flex";
   gameCard.style.display = "none";
+    setFrameModeGame(false);   // ✅ add
+
   loadPlayableList();
 };
 
 backToMenuBtn.onclick = () => {
+    setFrameModeGame(false);   // ✅ add
+
   animeFrame.style.display = "none";
   menu.style.display = "block";
   hub.style.display = "flex";
@@ -261,6 +249,8 @@ dailyBtn.onclick = () => startGame("daily");
 
 backBtn.onclick = () => {
   // Don't reset state; just hide game and show hub
+    setFrameModeGame(false);   // ✅ add
+
   gameCard.style.display = "none";
   hub.style.display = "flex";
 
@@ -331,6 +321,8 @@ if (completed) {
 function startGame(id) {
   hub.style.display = "none";
   gameCard.style.display = "block";
+    setFrameModeGame(true);   // ✅ add
+
   // Determine mode/id
   if (id === "daily") {
     currentMode = "daily";
@@ -562,11 +554,15 @@ openOpeningBtn.onclick = () => {
   openingView.style.display = "block";
   openingHub.style.display = "flex";
   openingGameCard.style.display = "none";
+    setOpeningModeGame(false); // ✅ add
+
     hideOpeningReveal();
   loadOpeningPlayableList();
 };
 
 openingBackToMenuBtn.onclick = () => {
+    setOpeningModeGame(false); // ✅ add
+
   openingView.style.display = "none";
   menu.style.display = "block";
   openingHub.style.display = "flex";
@@ -580,6 +576,8 @@ openingBackToMenuBtn.onclick = () => {
 openingDailyBtn.onclick = () => startOpeningGame("daily");
 
 openingBackBtn.onclick = () => {
+    setOpeningModeGame(false); // ✅ add
+
   openingGameCard.style.display = "none";
   openingHub.style.display = "flex";
     hideOpeningReveal();
@@ -711,6 +709,8 @@ function isOpeningPlayableCompleted(id) {
 function startOpeningGame(id) {
   openingHub.style.display = "none";
   openingGameCard.style.display = "block";
+    setOpeningModeGame(true);  // ✅ add
+
   hideOpeningReveal();
   stopOpeningAudio();
 
@@ -1179,16 +1179,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Faster wheel scrolling for horizontal rails
 document.querySelectorAll(".playable-container").forEach((rail) => {
   rail.addEventListener("wheel", (e) => {
-    // Only hijack when the rail can actually scroll horizontally
     if (rail.scrollWidth <= rail.clientWidth) return;
 
-    // Turn vertical wheel into horizontal scroll
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       e.preventDefault();
-      rail.scrollLeft += e.deltaY * 1.6; // speed multiplier (tweak 1.2–2.2)
+      rail.scrollLeft += e.deltaY * 2.7; // ✅ faster (try 2.0–3.0)
     }
   }, { passive: false });
 });
+
