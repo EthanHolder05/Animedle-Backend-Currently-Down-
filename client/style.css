@@ -978,3 +978,13 @@ h2{
 .playable-rail::after{
   opacity: .9;
 }
+.playable-container{
+  -ms-overflow-style: none;  /* IE/Edge legacy */
+  scrollbar-width: none;     /* Firefox */
+}
+.playable-container::-webkit-scrollbar{
+  display: none;             /* Chrome/Safari */
+}
+.playable-container{
+  padding: 6px 14px 12px;
+}
