@@ -58,16 +58,49 @@ function baseUrl(req) {
 // Daily game (rotates by date)
 const START_DATE = new Date("2025-01-01");
 
+const DAILY_TZ = "America/Chicago"; // <-- change this
+
+function ymdInTimeZone(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  const y = parts.find(p => p.type === "year").value;
+  const m = parts.find(p => p.type === "month").value;
+  const d = parts.find(p => p.type === "day").value;
+  return `${y}-${m}-${d}`; // YYYY-MM-DD
+}
+
+// stable "day number" since START_DATE, but based on TZ date string
+const START_DAY_KEY = ymdInTimeZone(new Date("2025-01-01T00:00:00Z"), DAILY_TZ);
+
+function dayNumberFromKey(key) {
+  // key is YYYY-MM-DD
+  const [y, m, d] = key.split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+const START_DAY_NUM = dayNumberFromKey(START_DAY_KEY);
+
+function tzDayIndexNow() {
+  const key = ymdInTimeZone(new Date(), DAILY_TZ);
+  return dayNumberFromKey(key) - START_DAY_NUM;
+}
+
+
 function dayIndexFor(date) {
   const msPerDay = 1000 * 60 * 60 * 24;
   return Math.floor((date - START_DATE) / msPerDay);
 }
 
 function getTodaysGame() {
-  const today = new Date();
-  const index = ((dayIndexFor(today) % dailyGames.length) + dailyGames.length) % dailyGames.length;
+  const index = ((tzDayIndexNow() % dailyGames.length) + dailyGames.length) % dailyGames.length;
   return dailyGames[index];
 }
+
 
 function getYesterdaysGame() {
   const yesterday = new Date();
@@ -98,10 +131,10 @@ async function ensureYesterdaysDailyArchived() {
   return archiveWriteLock;
 }
 function getTodaysOpening() {
-  const today = new Date();
-  const index = ((dayIndexFor(today) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
+  const index = ((tzDayIndexNow() % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
   return dailyOpenings[index];
 }
+
 
 function getYesterdaysOpening() {
   const yesterday = new Date();

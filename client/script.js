@@ -807,6 +807,89 @@ openingInput.addEventListener("keydown", (e) => {
 menu.style.display = "block";
 animeFrame.style.display = "none";
 
+const DAILY_TZ = "America/Chicago"; // MUST match backend
+
+function getTzOffsetMinutes(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    timeZoneName: "shortOffset",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(date);
+
+  const tz = parts.find(p => p.type === "timeZoneName")?.value || "GMT+0";
+  // tz like "GMT-5" or "GMT-05:00"
+  const m = tz.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);
+  if (!m) return 0;
+  const sign = m[1] === "-" ? -1 : 1;
+  const hh = parseInt(m[2], 10);
+  const mm = parseInt(m[3] || "0", 10);
+  return sign * (hh * 60 + mm);
+}
+
+function ymdInTimeZone(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  const y = parts.find(p => p.type === "year").value;
+  const m = parts.find(p => p.type === "month").value;
+  const d = parts.find(p => p.type === "day").value;
+  return { y: Number(y), m: Number(m), d: Number(d) };
+}
+
+function instantOfMidnightInTZ(y, m, d, timeZone) {
+  // initial guess: midnight UTC of that date
+  let guess = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+  // compute offset at that instant
+  const offsetMin = getTzOffsetMinutes(guess, timeZone);
+  // actual instant of midnight in TZ = UTC midnight - offset
+  return new Date(guess.getTime() - offsetMin * 60000);
+}
+
+function nextResetInstant(timeZone) {
+  const now = new Date();
+  const { y, m, d } = ymdInTimeZone(now, timeZone);
+
+  const todayMidnight = instantOfMidnightInTZ(y, m, d, timeZone);
+  const tomorrow = new Date(todayMidnight.getTime() + 24 * 60 * 60 * 1000);
+  const tParts = ymdInTimeZone(tomorrow, timeZone);
+
+  return instantOfMidnightInTZ(tParts.y, tParts.m, tParts.d, timeZone);
+}
+
+function formatCountdown(ms) {
+  ms = Math.max(0, ms);
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
+}
+
+function startDailyCountdown(elId, label) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+
+  function tick() {
+    const reset = nextResetInstant(DAILY_TZ);
+    const msLeft = reset.getTime() - Date.now();
+    el.textContent = `${label}: ${formatCountdown(msLeft)}`;
+  }
+
+  tick();
+  setInterval(tick, 1000);
+}
+
+// call these once on page load
+startDailyCountdown("daily-countdown", "Next daily resets in");
+startDailyCountdown("opening-countdown", "Next opening resets in");
+
+
 // If you want Anime Frame open by default, uncomment:
 // openAnimeBtn.click();
 document.addEventListener("keydown", (e) => {
