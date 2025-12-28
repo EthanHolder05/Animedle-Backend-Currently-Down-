@@ -1171,3 +1171,17 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
   }
 });
+
+// Faster wheel scrolling for horizontal rails
+document.querySelectorAll(".playable-container").forEach((rail) => {
+  rail.addEventListener("wheel", (e) => {
+    // Only hijack when the rail can actually scroll horizontally
+    if (rail.scrollWidth <= rail.clientWidth) return;
+
+    // Turn vertical wheel into horizontal scroll
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      rail.scrollLeft += e.deltaY * 1.6; // speed multiplier (tweak 1.2–2.2)
+    }
+  }, { passive: false });
+});

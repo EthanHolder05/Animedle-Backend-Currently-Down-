@@ -482,7 +482,7 @@ h2{
 
 .playable-container{
   scroll-snap-type: x proximity;   /* less “sticky” than mandatory */
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding: 50px;            /* matches your side fades */
   overscroll-behavior-x: contain;
 }
@@ -634,13 +634,62 @@ button{
   .playable-card{ flex: 0 0 160px; height: 88px; }
   #playable-list, #opening-playable-list{ --fade: 34px; }
 }
-/* Center a single stat inside its column */
-.stats-grid:has(.stat-pill:only-child){
-  justify-items: center;
+.stats-grid{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
-.stats-grid:has(.stat-pill:only-child) .stat-pill{
-  max-width: 260px;
-  width: 100%;
-    align-content: center;
+/* If there are 3 stats, center the 3rd one (bottom pill) */
+.stats-grid .stat-pill:nth-child(3):last-child{
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(260px, 100%);
 }
+.dash-title{
+  text-align: left;   /* or center if you want */
+  letter-spacing: .2px;
+}
+
+.dash-sub, h2{
+  line-height: 1.2;
+}
+
+
+/* ===== Dashboard header typography fix ===== */
+.dash-title{
+  font-weight: 900;
+  font-size: 20px;           /* matches your chunky UI */
+  letter-spacing: .3px;
+  line-height: 1.1;
+  margin: 0 0 8px;
+  color: var(--text);
+  text-shadow: 0 10px 28px rgba(0,0,0,.55);
+}
+
+.dash-sub{
+  margin: 0 0 14px;
+  font-weight: 750;
+  font-size: 13px;
+  letter-spacing: .15px;
+  color: var(--muted);
+}
+
+/* Make the card padding feel intentional */
+.dash-card{
+  padding: 18px 18px 20px;
+}
+
+/* If any <div> above is inheriting weird alignment */
+#menu-dashboard{
+  text-align: left;
+}
+
+
+
+
+
+/* ================================
+   END OF STYLE.CSS
+   ================================ */
