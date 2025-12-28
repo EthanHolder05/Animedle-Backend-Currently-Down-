@@ -13,6 +13,21 @@ export const dailyOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop1.jpg"
+  },
+  {
+    id: 2,
+    answer: "Chainsaw Man",
+    aliases: ["cm", "chainsawman","chainsaw man"],
+    audioUrl: "/openings/cs.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop3.jpg"
   }
 ];
 
@@ -29,7 +44,80 @@ export const playableOpenings = [
       { start: 0, end: 10 },
       { start: 0, end: 15 }
     ],
+    // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop2.jpg"
+  },
+  {
+    id: 202,
+    answer: "My Hero Academia",
+    aliases: ["my hero academia", "mha", "my hero"],
+    audioUrl: "/openings/mha.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop4.jpg"
+  },{
+    id: 203,
+    answer: "Re:Zero − Starting Life in Another World",
+    aliases: ["re:zero", "rezero", "re zero"],
+    audioUrl: "/openings/rezero.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop5.jpg"
+  },{
+    id: 204,
+    answer: "Frieren: Beyond Journey's End",
+    aliases: ["frieren", "frieren: beyond journey's end"],
+    audioUrl: "/openings/frieren.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop6.jpg"
+  },{
+    id: 205,
+    answer: "Kaguya-sama: Love is War",
+    aliases: ["kaguya-sama", "kaguya", "kaguya-sama: love is war", "love is war"],
+    audioUrl: "/openings/liw.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop7.jpg"
+  },
+  {
+    id: 206,
+    answer: "Call of the Night",
+    aliases: ["call of the night", "cotn"],
+    audioUrl: "/openings/cotn.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop8.jpg"
   }
 ];
 
@@ -73,6 +161,19 @@ export const dailyGames = [
     answer: "Violet Evergarden",
     aliases: ["violet evergarden", "ve"],
     imageUrl: "/images/frame5.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 4,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
