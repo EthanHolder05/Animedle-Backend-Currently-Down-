@@ -1,9 +1,9 @@
 export const dailyOpenings = [
   {
     id: 1,
-    answer: "Darling in the Franxx",
-    aliases: ["darling in the franxx", "ditf"],
-    audioUrl: "/openings/ditf-op1.mp3",
+    answer: "Magi: The Labyrinth of Magic",
+    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
+    audioUrl: "/openings/magi.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -12,7 +12,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/opening-thumb-ditf.jpg"
+    imageUrl: "/images/animeop1.jpg"
   }
 ];
 
@@ -21,7 +21,7 @@ export const playableOpenings = [
     id: 201,
     answer: "Jojo's Bizarre Adventure",
     aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
-    audioUrl: "/openings/jjba-op1.mp3",
+    audioUrl: "/openings/jojo.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -29,7 +29,7 @@ export const playableOpenings = [
       { start: 0, end: 10 },
       { start: 0, end: 15 }
     ],
-    imageUrl: "/images/opening-thumb-jjba.jpg"
+    imageUrl: "/images/animeop2.jpg"
   }
 ];
 
