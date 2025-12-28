@@ -849,25 +849,25 @@ h2{
   pointer-events:none;
 
   background:
-    /* bottom fade into page */
+    /* bottom fade (lighter) */
     linear-gradient(
       to bottom,
-      rgba(5,7,13,0) 60%,
-      rgba(5,7,13,.75) 100%
+      rgba(5,7,13,0) 55%,
+      rgba(5,7,13,.55) 100%
     ),
 
-    /* top fade */
+    /* top fade (light) */
     linear-gradient(
       to top,
-      rgba(5,7,13,0) 55%,
-      rgba(5,7,13,.65) 100%
+      rgba(5,7,13,0) 65%,
+      rgba(5,7,13,.35) 100%
     ),
 
-    /* left/right vignette */
+    /* side vignette (subtle) */
     radial-gradient(
-      circle at 50% 50%,
-      rgba(0,0,0,0) 45%,
-      rgba(5,7,13,.55) 100%
+      ellipse at center,
+      rgba(0,0,0,0) 55%,
+      rgba(5,7,13,.35) 100%
     );
 }
 
