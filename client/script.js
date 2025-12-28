@@ -95,6 +95,21 @@ document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
 });
 
+function wheelToHorizontal(el) {
+  if (!el) return;
+  el.addEventListener("wheel", (e) => {
+    // If user is trying to scroll vertically, convert to horizontal.
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  wheelToHorizontal(document.getElementById("playable-list"));
+  wheelToHorizontal(document.getElementById("opening-playable-list"));
+});
 
 function loadFrameImage(url, clipStage) {
   // Hide + prevent clip-path animation from old (possibly fully revealed) state
