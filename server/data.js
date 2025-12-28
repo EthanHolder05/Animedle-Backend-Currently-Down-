@@ -28,6 +28,21 @@ export const dailyOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop3.jpg"
+  },
+  {
+    id: 3,
+    answer: "Blue Lock",
+    aliases: ["blue lock", "bl"],
+    audioUrl: "/openings/bluelock.mp3",
+    stages: [
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop9.jpg"
   }
 ];
 

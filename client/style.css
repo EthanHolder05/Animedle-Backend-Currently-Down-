@@ -104,8 +104,18 @@ body > *{ position: relative; z-index: 1; }
 
 .stats-grid{
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* If there's an odd last stat, center it */
+.stats-grid .stat-pill:last-child:nth-child(odd){
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 260px;
+}
+.stats-grid .stat-pill:last-child:nth-child(odd){
+  transform: scale(1.03);
 }
 
 .stat-pill{

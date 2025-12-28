@@ -123,7 +123,7 @@ function loadFrameImage(url, clipStage) {
 /***********************
  * Persistent Game State
  ***********************/
-const STATE_KEY = "anime_dle_state_v1";
+const STATE_KEY = "anime_dle_state_v2";
 
 function readAllState() {
   try {
@@ -208,7 +208,7 @@ backToMenuBtn.onclick = () => {
   menu.style.display = "block";
   hub.style.display = "flex";
   gameCard.style.display = "none";
-
+refreshMenuStats();
 
 };
 
@@ -525,6 +525,7 @@ openingBackToMenuBtn.onclick = () => {
     hideOpeningReveal();
 
   stopOpeningAudio();
+  refreshMenuStats();
 };
 
 openingDailyBtn.onclick = () => startOpeningGame("daily");
@@ -1188,3 +1189,8 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
   }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  refreshMenuStats();
+});
+
