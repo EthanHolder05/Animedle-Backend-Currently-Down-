@@ -48,6 +48,21 @@ export const dailyOpenings = [
 
 export const playableOpenings = [
   {
+    id: 1,
+    answer: "Magi: The Labyrinth of Magic",
+    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
+    audioUrl: "/openings/magi.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop1.jpg"
+  },
+  {
     id: 201,
     answer: "Jojo's Bizarre Adventure",
     aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
@@ -137,13 +152,6 @@ export const playableOpenings = [
 ];
 
 
-
-
-
-
-
-
-
 export const dailyGames = [
   {
     id: 1,
@@ -186,6 +194,84 @@ export const dailyGames = [
   },
   {
     id: 4,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 5,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 6,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 7,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 8,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 9,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 10,
     answer: "Pokemon",
     aliases: ["pokemon", "pkmn"],
     imageUrl: "/images/frame14.jpg",
