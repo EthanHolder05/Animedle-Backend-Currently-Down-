@@ -886,8 +886,8 @@ function startDailyCountdown(elId, label) {
 }
 
 // call these once on page load
-startDailyCountdown("daily-countdown", "Next daily resets in");
-startDailyCountdown("opening-countdown", "Next opening resets in");
+startDailyCountdown("daily-countdown", "Next frame in");
+startDailyCountdown("opening-countdown", "Next opening in");
 
 
 // If you want Anime Frame open by default, uncomment:
