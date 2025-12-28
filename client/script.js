@@ -183,7 +183,7 @@ function hideOpeningReveal() {
 function showOpeningReveal() {
   if (!openingRevealBox || !openingRevealImg) return;
 
-  if (openingRevealTitle) openingRevealTitle.textContent = `It was: ${openingAnswer}`;
+  if (openingRevealTitle);
   openingRevealImg.src = openingImageUrl;
   openingRevealBox.style.display = "block";
 }
