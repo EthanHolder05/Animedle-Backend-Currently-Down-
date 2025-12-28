@@ -182,6 +182,7 @@ app.get("/api/opening/daily", async (req, res) => {
     clipId: game.id,
     dayKey: ymdInTimeZone(new Date(), DAILY_TZ),  // ✅ ADD THIS
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
+    imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`, // ✅ ADD
     maxGuesses: game.stages.length - 1,
     answer: game.answer,
     stages: game.stages
