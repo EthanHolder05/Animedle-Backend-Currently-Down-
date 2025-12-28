@@ -187,31 +187,36 @@ h2{
 }
 /* Use one width rule for each page type so borders always align */
 :root{
-  --page-wide: 980px;   /* hub/menu width */
-  --page-game: 720px;   /* game card width */
+  --page-wide: 980px;
+  --page-game: 720px;
 }
 
-/* default (menu/hub) */
+/* base topbar */
 .topbar{
   width: min(var(--page-wide), 100%);
+  margin: 0 auto 18px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  margin: 0 auto 18px; /* gives breathing room */
 }
 
-/* when you're inside the Frame or Opening pages, match the game card width */
-#anime-frame .topbar,
-#anime-opening .topbar{
-  width: min(var(--page-game), 100%);
+/* the hub containers are wide */
+#hub, #opening-hub{
+  width: min(var(--page-wide), 100%);
+  margin: 0 auto;
 }
 
-/* also make sure the cards match that same width */
-#game-card,
-#opening-game-card{
+/* the game cards are narrow */
+#game-card, #opening-game-card{
   width: min(var(--page-game), 100%);
   margin: 0 auto;
+}
+
+/* ONLY when actually in game mode, shrink the topbar to match */
+#anime-frame.mode-game .topbar,
+#anime-opening.mode-game .topbar{
+  width: min(var(--page-game), 100%);
 }
 
 

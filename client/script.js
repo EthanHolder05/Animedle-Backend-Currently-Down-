@@ -275,6 +275,13 @@ backBtn.onclick = () => {
   // Reload playable list so "Completed" badges update immediately
   loadPlayableList();
 };
+function setFrameModeGame(isGame){
+  document.getElementById("anime-frame")?.classList.toggle("mode-game", isGame);
+}
+
+function setOpeningModeGame(isGame){
+  document.getElementById("anime-opening")?.classList.toggle("mode-game", isGame);
+}
 
 /***********************
  * Playable list loader
