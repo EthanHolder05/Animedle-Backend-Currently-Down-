@@ -13,7 +13,7 @@
 <body>
   <h1>Animedle</h1>
 
-  <!-- Win/Lose FX overlays (must be inside body) -->
+  <!-- Win/Lose FX overlays -->
   <div id="fx-win"></div>
   <div id="fx-lose"></div>
 
@@ -37,7 +37,7 @@
     </div>
   </div>
 
-   <!-- ANIME FRAME -->
+  <!-- ANIME FRAME -->
   <div id="anime-frame" style="display:none;">
     <div class="topbar">
       <button id="back-to-menu" class="ghost-btn">← Back to Hub</button>
@@ -48,7 +48,6 @@
     <!-- HUB -->
     <div id="hub">
       <button id="daily-btn">Daily Anime</button>
-
       <h2>Previous Anime</h2>
       <div id="playable-list" class="playable-container"></div>
     </div>
@@ -65,15 +64,8 @@
         <button id="submit" type="button">Guess</button>
       </div>
 
-      <p id="opening-result"></p>
-<button id="opening-back-btn" type="button">Back</button>
-
-<!-- OPENING REVEAL BOX (shows only after opening ends) -->
-<div id="opening-reveal-box" class="reveal-box" style="display:none;">
-  <div id="opening-reveal-title" class="reveal-title">It was</div>
-  <img id="opening-reveal-img" class="reveal-img" alt="Opening reveal" />
-</div>
-
+      <p id="status"></p>
+      <button id="back-btn" type="button">Back</button>
     </div>
   </div>
 
@@ -87,7 +79,6 @@
 
     <div id="opening-hub">
       <button id="opening-daily-btn">Daily Opening</button>
-
       <h2>Previous Openings</h2>
       <div id="opening-playable-list" class="playable-container"></div>
     </div>
@@ -111,9 +102,14 @@
 
       <p id="opening-result"></p>
       <button id="opening-back-btn" type="button">Back</button>
+
+      <!-- OPENING REVEAL BOX -->
+      <div id="opening-reveal-box" class="reveal-box" style="display:none;">
+        <div id="opening-reveal-title" class="reveal-title">It was</div>
+        <img id="opening-reveal-img" class="reveal-img" alt="Opening reveal" />
+      </div>
     </div>
   </div>
-
 
   <script src="script.js"></script>
 </body>
