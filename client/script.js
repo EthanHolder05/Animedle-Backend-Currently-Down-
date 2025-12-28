@@ -1,6 +1,23 @@
 /***********************
  * Config / Globals
  ***********************/
+
+const RESET_VERSION_KEY = "animedle_reset_version";
+const RESET_VERSION = 1; // bump this to reset again later
+
+(function oneTimeReset(){
+  const seen = Number(localStorage.getItem(RESET_VERSION_KEY) || "0");
+  if (seen >= RESET_VERSION) return;
+
+  localStorage.removeItem("anime_dle_state_v1"); // old broken data
+  localStorage.removeItem("anime_dle_state_v2"); // if you used it briefly
+
+  localStorage.setItem(RESET_VERSION_KEY, String(RESET_VERSION));
+})();
+
+
+
+
 let guesses = 0;
 let revealStages = [];
 let correctAnswer = "";
