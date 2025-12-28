@@ -20,7 +20,7 @@ export const dailyOpenings = [
     aliases: ["cm", "chainsawman","chainsaw man"],
     audioUrl: "/openings/cm.mp3",
     stages: [
-      { start: 0, end: 1 },
+      { start: 0, end: 1.5 },
       { start: 0, end: 3 },
       { start: 0, end: 6 },
       { start: 0, end: 10 },
@@ -53,7 +53,7 @@ export const playableOpenings = [
     aliases: ["my hero academia", "mha", "my hero"],
     audioUrl: "/openings/mha.mp3",
     stages: [
-      { start: 0, end: 1 },
+      { start: 0, end: 1.5 },
       { start: 0, end: 3 },
       { start: 0, end: 6 },
       { start: 0, end: 10 },
