@@ -129,7 +129,7 @@ async function ensureYesterdaysDailyArchived() {
     const exists = archive.some(g => String(g.id) === String(yesterday.id));
     if (!exists) {
       // Store the full game object (so it’s playable later)
-      archive.push(yesterday);
+      archive.unshift(yesterday);
       await writeArchive(archive);
     }
   });
@@ -173,7 +173,7 @@ async function ensureYesterdaysOpeningArchived() {
 
     const exists = archive.some(g => String(g.id) === String(yesterday.id));
     if (!exists) {
-      archive.push(yesterday);
+      archive.unshift(yesterday);
       await writeOpeningArchive(archive);
     }
   });
