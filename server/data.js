@@ -47,7 +47,7 @@ export const dailyOpenings = [
   {
     id: 4,
     answer: "Oshi No Ko",
-    aliases: ["oshi no ko", "oshi noko"],
+    aliases: ["oshi no ko", "oshi noko", "oshinoko"],
     audioUrl: "/openings/oshinoko.mp3",
     stages: [
       { start: 0, end: 1 },
