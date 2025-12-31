@@ -64,7 +64,7 @@ export const dailyOpenings = [
     aliases: ["cowboy bebop", "cb"],
     audioUrl: "/openings/cowboybebop.mp3",
     stages: [
-      { start: 0, end: 1 },
+      { start: 0, end: 0.4 },
       { start: 0, end: 3 },
       { start: 0, end: 6 },
       { start: 0, end: 10 },
