@@ -201,8 +201,6 @@ function hideOpeningReveal() {
 
 function showOpeningReveal() {
   if (!openingRevealBox || !openingRevealImg) return;
-
-  if (openingRevealTitle) openingRevealTitle.textContent = openingAnswer || "";
   openingRevealImg.src = openingImageUrl;
   openingRevealBox.style.display = "block";
 }
