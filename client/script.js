@@ -202,10 +202,11 @@ function hideOpeningReveal() {
 function showOpeningReveal() {
   if (!openingRevealBox || !openingRevealImg) return;
 
-  if (openingRevealTitle);
+  if (openingRevealTitle) openingRevealTitle.textContent = openingAnswer || "";
   openingRevealImg.src = openingImageUrl;
   openingRevealBox.style.display = "block";
 }
+
 
 
 /***********************
@@ -445,13 +446,29 @@ submitBtn.onclick = () => {
         submitBtn.disabled = true;
         skipBtn.disabled = true;
 
-        setGameState(currentMode, stateKey, {
-      guesses,
-      revealIndex: revealStages.length - 1,
-      ended: true,
-      won: true,
-      dayKey: currentMode === "daily" ? currentDayKey : null
+        // Save win for the current mode
+setGameState(currentMode, stateKey, {
+  guesses,
+  revealIndex: revealStages.length - 1,
+  ended: true,
+  won: true,
+  dayKey: currentMode === "daily" ? currentDayKey : null
 });
+
+// If this playable was originally a daily (same id), also mark daily as won
+if (currentMode === "playable") {
+  const dailySaved = getGameState("daily", currentGameId);
+  const dailyDayKey = dailySaved?.dayKey ?? null;
+
+  setGameState("daily", currentGameId, {
+    guesses,
+    revealIndex: revealStages.length - 1,
+    ended: true,
+    won: true,
+    dayKey: dailyDayKey
+  });
+}
+
 
 
         triggerWinFX();
@@ -827,13 +844,27 @@ openingSubmitBtn.onclick = () => {
         openingSkipBtn.disabled = true;
 
         setGameState("opening_" + openingMode, stateKey, {
-          guesses: openingGuesses,
-          revealIndex: openingStages.length - 1,
-          ended: true,
-          won: true,
-          dayKey: openingMode === "daily" ? openingDayKey : null
+  guesses: openingGuesses,
+  revealIndex: openingStages.length - 1,
+  ended: true,
+  won: true,
+  dayKey: openingMode === "daily" ? openingDayKey : null
+});
 
-        });
+// If playable was originally a daily (same id), also mark opening_daily as won
+if (openingMode === "playable") {
+  const dailySaved = getGameState("opening_daily", openingGameId);
+  const dailyDayKey = dailySaved?.dayKey ?? null;
+
+  setGameState("opening_daily", openingGameId, {
+    guesses: openingGuesses,
+    revealIndex: openingStages.length - 1,
+    ended: true,
+    won: true,
+    dayKey: dailyDayKey
+  });
+}
+
 
         if (fxWin) { fxWin.classList.remove("active"); void fxWin.offsetWidth; fxWin.classList.add("active"); }
 

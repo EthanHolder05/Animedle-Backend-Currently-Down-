@@ -140,7 +140,7 @@ export const playableOpenings = [
   {
   id: 1,
     answer: "Magi: The Labyrinth of Magic",
-    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
+    aliases: ["magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
     audioUrl: "/openings/magi.mp3",
     stages: [
       { start: 0, end: 1 },
