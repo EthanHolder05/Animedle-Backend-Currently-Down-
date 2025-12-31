@@ -203,9 +203,10 @@ app.get("/api/opening/playable", async (req, res) => {
   const today = getTodaysOpening();
   const archive = await readOpeningArchive();
 
-  const combined = [...playableOpenings, ...archive].filter(
-    g => String(g.id) !== String(today.id)
-  );
+  const combined = [...archive, ...playableOpenings].filter(
+  g => String(g.id) !== String(today.id)
+);
+
 
   const seen = new Set();
   const unique = combined.filter(g => {
@@ -268,9 +269,10 @@ app.get("/api/game/playable", async (req, res) => {
 
   // Combine: curated playable + archive, excluding today's daily
   const combined = [
-    ...playableGames,
-    ...archive
-  ].filter(g => String(g.id) !== String(today.id));
+  ...archive,
+  ...playableGames
+].filter(g => String(g.id) !== String(today.id));
+
 
   // Deduplicate by id (in case a game exists in both)
   const seen = new Set();
