@@ -244,7 +244,7 @@ export const playableOpenings = [
 
 export const dailyGames = [
   {
-    id: 5,
+    id: 500,
     answer: "Gachiakuta",
     aliases: ["gachiakuta", "gachia"],
     imageUrl: "/images/frame15.jpg",
@@ -257,7 +257,7 @@ export const dailyGames = [
     ]
   },
   {
-    id: 6,
+    id: 600,
     answer: "Hunter x Hunter",
     aliases: ["hunter x hunter", "hxh", "hunter hunter"],
     imageUrl: "/images/frame16.jpg",
@@ -270,7 +270,7 @@ export const dailyGames = [
     ]
   },
   {
-    id: 7,
+    id: 700,
     answer: "Demon Slayer",
     aliases: ["demon slayer", "ds"],
     imageUrl: "/images/frame17.jpg",
@@ -283,7 +283,7 @@ export const dailyGames = [
     ]
   },
   {
-    id: 8,
+    id: 800,
     answer: "Water Magician",
     aliases: ["water magician", "wm"],
     imageUrl: "/images/frame18.jpg",
@@ -296,7 +296,7 @@ export const dailyGames = [
     ]
   },
   {
-    id: 9,
+    id: 900,
     answer: "Shangri-La Frontier",
     aliases: ["shangri-la frontier", "slf", "shangri la frontier", "shangrila"],
     imageUrl: "/images/frame19.jpg",
@@ -309,7 +309,7 @@ export const dailyGames = [
     ]
   },
   {
-    id: 10,
+    id: 1000,
     answer: "Spy x Family",
     aliases: ["spy x family", "sxf", "spy family"],
     imageUrl: "/images/frame20.jpg",
@@ -325,7 +325,7 @@ export const dailyGames = [
 
 export const playableGames = [
    {
-    id: 4,
+    id: 400000,
     answer: "Pokemon",
     aliases: ["pokemon", "pkmn"],
     imageUrl: "/images/frame14.jpg",
@@ -338,7 +338,7 @@ export const playableGames = [
     ]
   },
   {
-    id: 3,
+    id: 300000,
     answer: " Solo Leveling",
     aliases: ["solo leveling", "sl"],
     imageUrl: "/images/frame13.jpg",
@@ -351,7 +351,7 @@ export const playableGames = [
     ]
   },
     {
-    id: 2,
+    id: 20000,
     answer: "Violet Evergarden",
     aliases: ["violet evergarden", "ve"],
     imageUrl: "/images/frame5.jpg",
@@ -364,7 +364,7 @@ export const playableGames = [
     ]
   },
     {
-    id: 1,
+    id: 100000,
     answer: "Darling in the Franxx",
     aliases: ["darling in the franxx", "ditf"],
     imageUrl: "/images/frame1.jpg",
