@@ -130,11 +130,16 @@ async function ensureArchivedUpToYesterday_Frames() {
   const table = "archived_frames";
   const last = await getLastArchivedDayKey(table);
 
-  if (!last) {
-    // first run: archive yesterday only
-    await archiveByDayKey(table, yesterdayKey, gameForDayKey(yesterdayKey, dailyGames));
-    return;
+if (!last) {
+  // first run: backfill last 14 days (excluding today)
+  let cursor = addDaysToDayKey(yesterdayKey, -13);
+  while (cursor <= yesterdayKey) {
+    await archiveByDayKey(table, cursor, gameForDayKey(cursor, dailyGames /* or dailyOpenings */));
+    cursor = addDaysToDayKey(cursor, 1);
   }
+  return;
+}
+
 
   // catch up day-by-day
   let cursor = addDaysToDayKey(last, 1);
