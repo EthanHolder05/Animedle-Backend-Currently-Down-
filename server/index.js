@@ -97,9 +97,11 @@ function getTodaysOpening() {
   return gameForDayKey(tzDayKeyNow(), dailyOpenings);
 }
 
-/***********************
- * Postgres archive (day_key) + catch-up
- ***********************/
+// archive herlpers
+function isDayKey(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+}
+
 async function getLastArchivedDayKey(table) {
   const { rows } = await pool.query(
     `SELECT day_key FROM ${table} ORDER BY day_key DESC LIMIT 1`
@@ -116,11 +118,20 @@ async function archiveByDayKey(table, dayKey, game) {
   );
 }
 
-async function getArchivedGames(table) {
+// IMPORTANT: return day_key + game, not just game
+async function getArchivedEntries(table) {
   const { rows } = await pool.query(
-    `SELECT game FROM ${table} ORDER BY day_key DESC`
+    `SELECT day_key, game FROM ${table} ORDER BY day_key DESC`
   );
-  return rows.map(r => r.game);
+  return rows; // [{day_key, game}, ...]
+}
+
+async function getArchivedGameByDayKey(table, dayKey) {
+  const { rows } = await pool.query(
+    `SELECT game FROM ${table} WHERE day_key = $1 LIMIT 1`,
+    [dayKey]
+  );
+  return rows[0]?.game ?? null;
 }
 
 async function ensureArchivedUpToYesterday_Frames() {
@@ -130,18 +141,17 @@ async function ensureArchivedUpToYesterday_Frames() {
   const table = "archived_frames";
   const last = await getLastArchivedDayKey(table);
 
-if (!last) {
-  // first run: backfill last 14 days (excluding today)
-  let cursor = addDaysToDayKey(yesterdayKey, -13);
-  while (cursor <= yesterdayKey) {
-    await archiveByDayKey(table, cursor, gameForDayKey(cursor, dailyGames /* or dailyOpenings */));
-    cursor = addDaysToDayKey(cursor, 1);
+  // First run: backfill last 14 days (excluding today)
+  if (!last) {
+    let cursor = addDaysToDayKey(yesterdayKey, -13);
+    while (cursor <= yesterdayKey) {
+      await archiveByDayKey(table, cursor, gameForDayKey(cursor, dailyGames));
+      cursor = addDaysToDayKey(cursor, 1);
+    }
+    return;
   }
-  return;
-}
 
-
-  // catch up day-by-day
+  // Catch up day-by-day from last+1
   let cursor = addDaysToDayKey(last, 1);
   while (cursor <= yesterdayKey) {
     await archiveByDayKey(table, cursor, gameForDayKey(cursor, dailyGames));
@@ -156,8 +166,13 @@ async function ensureArchivedUpToYesterday_Openings() {
   const table = "archived_openings";
   const last = await getLastArchivedDayKey(table);
 
+  // First run: backfill last 14 days (excluding today)
   if (!last) {
-    await archiveByDayKey(table, yesterdayKey, gameForDayKey(yesterdayKey, dailyOpenings));
+    let cursor = addDaysToDayKey(yesterdayKey, -13);
+    while (cursor <= yesterdayKey) {
+      await archiveByDayKey(table, cursor, gameForDayKey(cursor, dailyOpenings));
+      cursor = addDaysToDayKey(cursor, 1);
+    }
     return;
   }
 
@@ -168,6 +183,7 @@ async function ensureArchivedUpToYesterday_Openings() {
   }
 }
 
+
 /***********************
  * OPENING endpoints
  ***********************/
@@ -175,6 +191,7 @@ app.get("/api/opening/daily", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
   const game = getTodaysOpening();
+
   res.json({
     clipId: game.id,
     dayKey: tzDayKeyNow(),
@@ -186,16 +203,23 @@ app.get("/api/opening/daily", async (req, res) => {
   });
 });
 
+
 app.get("/api/opening/playable", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
-  const today = getTodaysOpening();
-  const archive = await getArchivedGames("archived_openings");
+  const archiveRows = await getArchivedEntries("archived_openings");
 
-  const combined = [...archive, ...playableOpenings].filter(
-    g => String(g.id) !== String(today.id)
-  );
+  // Make archived items unique by day_key
+  const archivedAsPlayable = archiveRows.map(r => ({
+    ...r.game,
+    id: r.day_key,           // 👈 KEY FIX: id becomes day_key
+    _dayKey: r.day_key
+  }));
 
+  // Combine archived + curated
+  const combined = [...archivedAsPlayable, ...playableOpenings];
+
+  // Dedup by id (archived ids are day_keys, so no collisions)
   const seen = new Set();
   const unique = combined.filter(g => {
     const key = String(g.id);
@@ -210,17 +234,27 @@ app.get("/api/opening/playable", async (req, res) => {
   })));
 });
 
+
 app.get("/api/opening/playable/:id", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
-  const archive = await getArchivedGames("archived_openings");
-  const combined = [...archive, ...playableOpenings];
+  const id = String(req.params.id);
 
-  const game = combined.find(g => String(g.id) === String(req.params.id));
+  let game;
+
+  // If it's a dayKey, fetch from archive table
+  if (isDayKey(id)) {
+    game = await getArchivedGameByDayKey("archived_openings", id);
+  } else {
+    // Otherwise it's a curated playable id
+    game = playableOpenings.find(g => String(g.id) === id);
+  }
+
   if (!game) return res.status(404).json({ error: "Opening not found" });
 
   res.json({
-    clipId: game.id,
+    clipId: game.id, // keep real opening clip id here
+    dayKey: isDayKey(id) ? id : null, // optional, but nice
     imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`,
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
     maxGuesses: game.stages.length - 1,
@@ -228,6 +262,7 @@ app.get("/api/opening/playable/:id", async (req, res) => {
     stages: game.stages
   });
 });
+
 
 app.post("/api/opening/guess", async (req, res) => {
   const { guess, guesses, mode, gameId } = req.body;
@@ -241,9 +276,14 @@ app.post("/api/opening/guess", async (req, res) => {
     game = getTodaysOpening();
   } else if (mode === "playable") {
     await ensureArchivedUpToYesterday_Openings();
-    const archive = await getArchivedGames("archived_openings");
-    const combined = [...archive, ...playableOpenings];
-    game = combined.find(g => String(g.id) === String(gameId));
+
+    const id = String(gameId);
+
+    if (isDayKey(id)) {
+      game = await getArchivedGameByDayKey("archived_openings", id);
+    } else {
+      game = playableOpenings.find(g => String(g.id) === id);
+    }
   } else {
     return res.status(400).json({ error: "Invalid mode" });
   }
@@ -260,6 +300,7 @@ app.post("/api/opening/guess", async (req, res) => {
     revealStage: Math.min(guesses + 1, game.stages.length - 1)
   });
 });
+
 
 /***********************
  * FRAME endpoints
@@ -281,13 +322,19 @@ app.get("/api/game/daily", async (req, res) => {
 app.get("/api/game/playable", async (req, res) => {
   await ensureArchivedUpToYesterday_Frames();
 
-  const today = getTodaysGame();
-  const archive = await getArchivedGames("archived_frames");
+  const archiveRows = await getArchivedEntries("archived_frames");
 
-  const combined = [...archive, ...playableGames].filter(
-    g => String(g.id) !== String(today.id)
-  );
+  // Make archived items unique by day_key
+  const archivedAsPlayable = archiveRows.map(r => ({
+    ...r.game,
+    id: r.day_key,          // 👈 key fix: id becomes day_key
+    _dayKey: r.day_key
+  }));
 
+  // Combine archived + curated
+  const combined = [...archivedAsPlayable, ...playableGames];
+
+  // Dedup by id (now archived ids are day_keys, so no collisions)
   const seen = new Set();
   const unique = combined.filter(g => {
     const key = String(g.id);
@@ -302,23 +349,34 @@ app.get("/api/game/playable", async (req, res) => {
   })));
 });
 
+
 app.get("/api/game/playable/:id", async (req, res) => {
   await ensureArchivedUpToYesterday_Frames();
 
-  const archive = await getArchivedGames("archived_frames");
-  const combined = [...archive, ...playableGames];
+  const id = String(req.params.id);
 
-  const game = combined.find(g => String(g.id) === String(req.params.id));
+  let game;
+
+  // If it's a dayKey, fetch from archive table
+  if (isDayKey(id)) {
+    game = await getArchivedGameByDayKey("archived_frames", id);
+  } else {
+    // Otherwise it's a curated playable id
+    game = playableGames.find(g => String(g.id) === id);
+  }
+
   if (!game) return res.status(404).json({ error: "Game not found" });
 
   res.json({
-    frameId: game.id,
+    frameId: game.id, // keep real game id here
+    dayKey: isDayKey(id) ? id : null, // optional
     imageUrl: `${baseUrl(req)}${game.imageUrl}`,
     maxGuesses: game.revealStages.length - 1,
     answer: game.answer,
     revealStages: game.revealStages
   });
 });
+
 
 app.post("/api/guess", async (req, res) => {
   const { guess, guesses, mode, gameId } = req.body;
@@ -332,9 +390,14 @@ app.post("/api/guess", async (req, res) => {
     game = getTodaysGame();
   } else if (mode === "playable") {
     await ensureArchivedUpToYesterday_Frames();
-    const archive = await getArchivedGames("archived_frames");
-    const combined = [...archive, ...playableGames];
-    game = combined.find(g => String(g.id) === String(gameId));
+
+    const id = String(gameId);
+
+    if (isDayKey(id)) {
+      game = await getArchivedGameByDayKey("archived_frames", id);
+    } else {
+      game = playableGames.find(g => String(g.id) === id);
+    }
   } else {
     return res.status(400).json({ error: "Invalid mode" });
   }
@@ -351,6 +414,7 @@ app.post("/api/guess", async (req, res) => {
     revealStage: Math.min(guesses + 1, game.revealStages.length - 1)
   });
 });
+
 
 /***********************
  * Debug endpoint (optional but useful)
