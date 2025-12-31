@@ -207,54 +207,77 @@ app.get("/api/opening/daily", async (req, res) => {
 app.get("/api/opening/playable", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
-  const archiveRows = await getArchivedEntries("archived_openings");
+  const todayKey = tzDayKeyNow();
+  const todayGame = getTodaysOpening();
 
-  // Make archived items unique by day_key
-  const archivedAsPlayable = archiveRows.map(r => ({
-    ...r.game,
-    id: r.day_key,           // 👈 KEY FIX: id becomes day_key
-    _dayKey: r.day_key
-  }));
+  const { rows } = await pool.query(
+    `SELECT day_key, game FROM archived_openings ORDER BY day_key DESC`
+  );
 
-  // Combine archived + curated
-  const combined = [...archivedAsPlayable, ...playableOpenings];
+  const archivedPlayable = rows
+    .filter(r => r.day_key !== todayKey)
+    .map(r => ({
+      id: r.day_key,
+      imageUrl: `${baseUrl(req)}${(r.game.imageUrl || "/images/opening-default.jpg")}`
+    }));
 
-  // Dedup by id (archived ids are day_keys, so no collisions)
+  const curatedPlayable = playableOpenings
+    .filter(g => String(g.id) !== String(todayGame.id))
+    .map(g => ({
+      id: String(g.id),
+      imageUrl: `${baseUrl(req)}${(g.imageUrl || "/images/opening-default.jpg")}`
+    }));
+
+  const combined = [...archivedPlayable, ...curatedPlayable];
+
   const seen = new Set();
   const unique = combined.filter(g => {
-    const key = String(g.id);
-    if (seen.has(key)) return false;
-    seen.add(key);
+    if (seen.has(g.id)) return false;
+    seen.add(g.id);
     return true;
   });
 
-  res.json(unique.map(g => ({
-    id: g.id,
-    imageUrl: `${baseUrl(req)}${(g.imageUrl || "/images/opening-default.jpg")}`
-  })));
+  res.json(unique);
 });
+
 
 
 app.get("/api/opening/playable/:id", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
-  const id = String(req.params.id);
+  const key = String(req.params.id);
 
-  let game;
+  if (isDayKey(key)) {
+    const { rows } = await pool.query(
+      `SELECT game FROM archived_openings WHERE day_key = $1 LIMIT 1`,
+      [key]
+    );
 
-  // If it's a dayKey, fetch from archive table
-  if (isDayKey(id)) {
-    game = await getArchivedGameByDayKey("archived_openings", id);
-  } else {
-    // Otherwise it's a curated playable id
-    game = playableOpenings.find(g => String(g.id) === id);
+    if (!rows.length) {
+      return res.status(404).json({ error: "Archived opening not found" });
+    }
+
+    const game = rows[0].game;
+
+    return res.json({
+      clipId: game.id,
+      dayKey: key,
+      imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`,
+      audioUrl: `${baseUrl(req)}${game.audioUrl}`,
+      maxGuesses: game.stages.length - 1,
+      answer: game.answer,
+      stages: game.stages
+    });
   }
 
-  if (!game) return res.status(404).json({ error: "Opening not found" });
+  const game = playableOpenings.find(g => String(g.id) === key);
+  if (!game) {
+    return res.status(404).json({ error: "Opening not found" });
+  }
 
   res.json({
-    clipId: game.id, // keep real opening clip id here
-    dayKey: isDayKey(id) ? id : null, // optional, but nice
+    clipId: game.id,
+    dayKey: null,
     imageUrl: `${baseUrl(req)}${(game.imageUrl || "/images/opening-default.jpg")}`,
     audioUrl: `${baseUrl(req)}${game.audioUrl}`,
     maxGuesses: game.stages.length - 1,
@@ -275,18 +298,20 @@ app.post("/api/opening/guess", async (req, res) => {
   if (mode === "daily") {
     game = getTodaysOpening();
   } else if (mode === "playable") {
-    await ensureArchivedUpToYesterday_Openings();
+  await ensureArchivedUpToYesterday_Openings();
 
-    const id = String(gameId);
+  const key = String(gameId);
 
-    if (isDayKey(id)) {
-      game = await getArchivedGameByDayKey("archived_openings", id);
-    } else {
-      game = playableOpenings.find(g => String(g.id) === id);
-    }
+  if (isDayKey(key)) {
+    const { rows } = await pool.query(
+      `SELECT game FROM archived_openings WHERE day_key = $1 LIMIT 1`,
+      [key]
+    );
+    game = rows[0]?.game;
   } else {
-    return res.status(400).json({ error: "Invalid mode" });
+    game = playableOpenings.find(g => String(g.id) === key);
   }
+}
 
   if (!game) return res.status(404).json({ error: "Opening not found" });
 
@@ -322,54 +347,79 @@ app.get("/api/game/daily", async (req, res) => {
 app.get("/api/game/playable", async (req, res) => {
   await ensureArchivedUpToYesterday_Frames();
 
-  const archiveRows = await getArchivedEntries("archived_frames");
+  const todayKey = tzDayKeyNow();
+  const todayGame = getTodaysGame();
 
-  // Make archived items unique by day_key
-  const archivedAsPlayable = archiveRows.map(r => ({
-    ...r.game,
-    id: r.day_key,          // 👈 key fix: id becomes day_key
-    _dayKey: r.day_key
-  }));
+  // archived_frames rows including day_key
+  const { rows } = await pool.query(
+    `SELECT day_key, game
+     FROM archived_frames
+     ORDER BY day_key DESC`
+  );
 
-  // Combine archived + curated
-  const combined = [...archivedAsPlayable, ...playableGames];
+  // archive items become playable with id = day_key
+  const archivedPlayable = rows
+    .filter(r => r.day_key !== todayKey)
+    .map(r => ({
+      id: r.day_key, // ✅ dayKey id
+      kind: "archive",
+      imageUrl: `${baseUrl(req)}${r.game.imageUrl}`
+    }));
 
-  // Dedup by id (now archived ids are day_keys, so no collisions)
+  // curated playables keep numeric ids
+  const curatedPlayable = playableGames
+    .filter(g => String(g.id) !== String(todayGame.id))
+    .map(g => ({
+      id: String(g.id),
+      kind: "curated",
+      imageUrl: `${baseUrl(req)}${g.imageUrl}`
+    }));
+
+  const combined = [...archivedPlayable, ...curatedPlayable];
+
+  // dedupe by id
   const seen = new Set();
-  const unique = combined.filter(g => {
-    const key = String(g.id);
-    if (seen.has(key)) return false;
-    seen.add(key);
+  const unique = combined.filter(x => {
+    if (seen.has(x.id)) return false;
+    seen.add(x.id);
     return true;
   });
 
-  res.json(unique.map(g => ({
-    id: g.id,
-    imageUrl: `${baseUrl(req)}${g.imageUrl}`
-  })));
+  res.json(unique);
 });
 
 
 app.get("/api/game/playable/:id", async (req, res) => {
   await ensureArchivedUpToYesterday_Frames();
 
-  const id = String(req.params.id);
+  const key = String(req.params.id);
 
-  let game;
+  // Archived daily by dayKey
+  if (isDayKey(key)) {
+    const { rows } = await pool.query(
+      `SELECT game FROM archived_frames WHERE day_key = $1 LIMIT 1`,
+      [key]
+    );
+    const game = rows[0]?.game;
+    if (!game) return res.status(404).json({ error: "Archived daily not found" });
 
-  // If it's a dayKey, fetch from archive table
-  if (isDayKey(id)) {
-    game = await getArchivedGameByDayKey("archived_frames", id);
-  } else {
-    // Otherwise it's a curated playable id
-    game = playableGames.find(g => String(g.id) === id);
+    return res.json({
+      frameId: game.id,
+      dayKey: key, // ✅ important for client save key
+      imageUrl: `${baseUrl(req)}${game.imageUrl}`,
+      maxGuesses: game.revealStages.length - 1,
+      answer: game.answer,
+      revealStages: game.revealStages
+    });
   }
 
+  // Curated playable by numeric id
+  const game = playableGames.find(g => String(g.id) === key);
   if (!game) return res.status(404).json({ error: "Game not found" });
 
   res.json({
-    frameId: game.id, // keep real game id here
-    dayKey: isDayKey(id) ? id : null, // optional
+    frameId: game.id,
+    dayKey: null,
     imageUrl: `${baseUrl(req)}${game.imageUrl}`,
     maxGuesses: game.revealStages.length - 1,
     answer: game.answer,
@@ -389,18 +439,21 @@ app.post("/api/guess", async (req, res) => {
   if (mode === "daily") {
     game = getTodaysGame();
   } else if (mode === "playable") {
-    await ensureArchivedUpToYesterday_Frames();
+  await ensureArchivedUpToYesterday_Frames();
 
-    const id = String(gameId);
+  const key = String(gameId);
 
-    if (isDayKey(id)) {
-      game = await getArchivedGameByDayKey("archived_frames", id);
-    } else {
-      game = playableGames.find(g => String(g.id) === id);
-    }
+  if (isDayKey(key)) {
+    const { rows } = await pool.query(
+      `SELECT game FROM archived_frames WHERE day_key = $1 LIMIT 1`,
+      [key]
+    );
+    game = rows[0]?.game;
   } else {
-    return res.status(400).json({ error: "Invalid mode" });
+    game = playableGames.find(g => String(g.id) === key);
   }
+}
+
 
   if (!game) return res.status(404).json({ error: "Game not found" });
 

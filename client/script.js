@@ -168,6 +168,19 @@ function setGameState(mode, id, state) {
   writeAllState(all);
 }
 
+function frameStateKey() {
+  // Daily must be keyed by dayKey so it survives midnight → playable
+  if (currentMode === "daily") return String(currentDayKey);
+  // Playable uses whatever id the server returned (numeric for curated, dayKey for archived)
+  return String(currentGameId);
+}
+
+function openingStateKey() {
+  if (openingMode === "daily") return String(openingDayKey);
+  return String(openingGameId);
+}
+
+
 /***********************
  * FX helpers
  ***********************/
@@ -205,6 +218,24 @@ function showOpeningReveal() {
   openingRevealBox.style.display = "block";
 }
 
+function isFramePlayableCompleted(id) {
+  const key = String(id);
+
+  const p = getGameState("playable", key);
+  if (p?.ended) return true;
+
+  const d = getGameState("daily", key);
+  return !!d?.ended;
+}
+function isOpeningPlayableCompleted(id) {
+  const key = String(id);
+
+  const p = getGameState("opening_playable", key);
+  if (p?.ended) return true;
+
+  const d = getGameState("opening_daily", key);
+  return !!d?.ended;
+}
 
 
 /***********************
@@ -359,14 +390,13 @@ correctAnswer = data.answer;
 revealStages = data.revealStages;
 maxGuesses = revealStages.length - 1;
 
-const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+const stateKey = frameStateKey();
 let saved = getGameState(currentMode, stateKey);
 
-// If playable has no save, fall back to daily save (same id)
+// If playable has no save, fall back to daily save (same id OR dayKey)
 if (!saved && currentMode === "playable") {
-  saved = getGameState("daily", currentGameId);
+  saved = getGameState("daily", stateKey);
 }
-
 
 const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
 const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
@@ -432,7 +462,8 @@ submitBtn.onclick = () => {
   })
     .then(res => res.json())
     .then(data => {
-      const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+      const stateKey = frameStateKey();
+
 
       // Correct
       if (data.correct) {
@@ -452,6 +483,8 @@ setGameState(currentMode, stateKey, {
   won: true,
   dayKey: currentMode === "daily" ? currentDayKey : null
 });
+
+
 
 // If this playable was originally a daily (same id), also mark daily as won
 if (currentMode === "playable") {
@@ -554,7 +587,7 @@ skipBtn.onclick = () => {
     status.textContent = `Skipped (${guesses}/${maxGuesses})`;
   }
 
-  const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
+const stateKey = frameStateKey();
 
   setGameState(currentMode, stateKey, {
     guesses,
@@ -645,8 +678,9 @@ function playOpeningSnippet(stageIndex) {
 
 openingPlayBtn.onclick = () => {
   // play current unlocked stage
-  const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
-  const saved = getGameState("opening_" + openingMode, stateKey);
+  const stateKey = openingStateKey();
+const saved = getGameState("opening_" + openingMode, stateKey);
+
   const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
   playOpeningSnippet(revealIndex);
 };
@@ -778,13 +812,12 @@ openingDayKey = data.dayKey; // ✅ store it
       openingAudio.src = data.audioUrl;
       openingAudio.load();
 
-      const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+      const stateKey = openingStateKey();
 let saved = getGameState("opening_" + openingMode, stateKey);
 
 if (!saved && openingMode === "playable") {
-  saved = getGameState("opening_daily", openingGameId);
+  saved = getGameState("opening_daily", stateKey);
 }
-
 
       const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
       openingGuesses = saved ? (saved.guesses ?? 0) : 0;
@@ -833,7 +866,7 @@ openingSubmitBtn.onclick = () => {
   })
     .then(res => res.json())
     .then(data => {
-      const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+const stateKey = openingStateKey();
 
       if (data.correct) {
         openingResult.textContent = `Correct! ${openingAnswer}`;
@@ -931,7 +964,7 @@ openingSkipBtn.onclick = () => {
     openingStatus.textContent = `Current Stage: ${stage.end - stage.start}s snippet | Skipped (${openingGuesses}/${openingMaxGuesses})`;
   }
 
-  const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
+const stateKey = openingStateKey();
 
   setGameState("opening_" + openingMode, stateKey, {
     guesses: openingGuesses,
