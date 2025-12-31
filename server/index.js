@@ -3,6 +3,8 @@ import cors from "cors";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+import { pool } from "./db.js";
+
 import {
   dailyGames,
   playableGames,
@@ -12,10 +14,10 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ARCHIVE_PATH = path.join(__dirname, "archive.json");
+
 const app = express();
 
-const OPENING_ARCHIVE_PATH = path.join(__dirname, "opening-archive.json");
+
 
 app.use(cors({
   origin: ["https://api.animehubdle.com", "https://www.animehubdle.com"],
@@ -35,25 +37,56 @@ app.set("trust proxy", 1);
 app.use("/openings", express.static(path.join(__dirname, "openings")));
 
 
-// Read archive.json safely
-async function readArchive() {
-  try {
-    const raw = await fs.readFile(ARCHIVE_PATH, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
-// Write archive.json safely
-async function writeArchive(list) {
-  await fs.writeFile(ARCHIVE_PATH, JSON.stringify(list, null, 2), "utf8");
-}
+
 
 function baseUrl(req) {
   const proto = req.get("x-forwarded-proto") || req.protocol;
   return `${proto}://${req.get("host")}`;
+}
+// ===== Postgres archive helpers =====
+
+async function archiveFrameGame(game) {
+  await pool.query(
+    `INSERT INTO archived_frames (id, game)
+     VALUES ($1, $2)
+     ON CONFLICT (id) DO NOTHING`,
+    [String(game.id), game]
+  );
+}
+
+async function getArchivedFrameGames() {
+  const { rows } = await pool.query(
+    `SELECT game FROM archived_frames ORDER BY archived_at DESC`
+  );
+  return rows.map(r => r.game);
+}
+
+async function archiveOpeningGame(game) {
+  await pool.query(
+    `INSERT INTO archived_openings (id, game)
+     VALUES ($1, $2)
+     ON CONFLICT (id) DO NOTHING`,
+    [String(game.id), game]
+  );
+}
+
+async function getArchivedOpeningGames() {
+  const { rows } = await pool.query(
+    `SELECT game FROM archived_openings ORDER BY archived_at DESC`
+  );
+  return rows.map(r => r.game);
+}
+
+// archive "yesterday" (same behavior you had, but durable)
+async function ensureYesterdaysDailyArchived() {
+  const yesterday = getYesterdaysGame();
+  await archiveFrameGame(yesterday);
+}
+
+async function ensureYesterdaysOpeningArchived() {
+  const yesterday = getYesterdaysOpening();
+  await archiveOpeningGame(yesterday);
 }
 
 const DAILY_TZ = "America/Chicago"; // <-- change this
@@ -117,25 +150,6 @@ function tzDayIndexFromKey(dayKey) {
   return dayNumberFromKey(dayKey) - START_DAY_NUM;
 }
 
-// Ensure yesterday's daily is in the archive file (no duplicates)
-let archiveWriteLock = Promise.resolve();
-
-async function ensureYesterdaysDailyArchived() {
-  // serialize writes so multiple requests don't corrupt the file
-  archiveWriteLock = archiveWriteLock.then(async () => {
-    const yesterday = getYesterdaysGame();
-    const archive = await readArchive();
-
-    const exists = archive.some(g => String(g.id) === String(yesterday.id));
-    if (!exists) {
-      // Store the full game object (so it’s playable later)
-      archive.unshift(yesterday);
-      await writeArchive(archive);
-    }
-  });
-
-  return archiveWriteLock;
-}
 function getTodaysOpening() {
   const todayKey = tzDayKeyNow();
   const index = ((tzDayIndexFromKey(todayKey) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
@@ -147,38 +161,6 @@ function getYesterdaysOpening() {
   const yesterdayKey = addDaysToDayKey(todayKey, -1);
   const index = ((tzDayIndexFromKey(yesterdayKey) % dailyOpenings.length) + dailyOpenings.length) % dailyOpenings.length;
   return dailyOpenings[index];
-}
-
-
-async function readOpeningArchive() {
-  try {
-    const raw = await fs.readFile(OPENING_ARCHIVE_PATH, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-async function writeOpeningArchive(list) {
-  await fs.writeFile(OPENING_ARCHIVE_PATH, JSON.stringify(list, null, 2), "utf8");
-}
-
-let openingArchiveWriteLock = Promise.resolve();
-
-async function ensureYesterdaysOpeningArchived() {
-  openingArchiveWriteLock = openingArchiveWriteLock.then(async () => {
-    const yesterday = getYesterdaysOpening();
-    const archive = await readOpeningArchive();
-
-    const exists = archive.some(g => String(g.id) === String(yesterday.id));
-    if (!exists) {
-      archive.unshift(yesterday);
-      await writeOpeningArchive(archive);
-    }
-  });
-
-  return openingArchiveWriteLock;
 }
 
 app.get("/api/opening/daily", async (req, res) => {
@@ -201,11 +183,13 @@ app.get("/api/opening/playable", async (req, res) => {
   await ensureYesterdaysOpeningArchived();
 
   const today = getTodaysOpening();
-  const archive = await readOpeningArchive();
+  const archive = await getArchivedOpeningGames();
+
 
   const combined = [...archive, ...playableOpenings].filter(
   g => String(g.id) !== String(today.id)
 );
+
 
 
   const seen = new Set();
@@ -225,8 +209,9 @@ app.get("/api/opening/playable", async (req, res) => {
 app.get("/api/opening/playable/:id", async (req, res) => {
   await ensureYesterdaysOpeningArchived();
 
-  const archive = await readOpeningArchive();
-  const combined = [...playableOpenings, ...archive];
+  const archive = await getArchivedOpeningGames();
+
+const combined = [...archive, ...playableOpenings];
 
   const game = combined.find(g => String(g.id) === String(req.params.id));
   if (!game) return res.status(404).json({ error: "Opening not found" });
@@ -265,13 +250,14 @@ app.get("/api/game/playable", async (req, res) => {
   await ensureYesterdaysDailyArchived();
 
   const today = getTodaysGame();
-  const archive = await readArchive();
+  const archive = await getArchivedFrameGames();
 
   // Combine: curated playable + archive, excluding today's daily
-  const combined = [
+ const combined = [
   ...archive,
   ...playableGames
 ].filter(g => String(g.id) !== String(today.id));
+
 
 
   // Deduplicate by id (in case a game exists in both)
@@ -294,8 +280,8 @@ app.get("/api/game/playable", async (req, res) => {
 app.get("/api/game/playable/:id", async (req, res) => {
   await ensureYesterdaysDailyArchived();
 
-  const archive = await readArchive();
-  const combined = [...playableGames, ...archive];
+const archive = await getArchivedFrameGames();
+const combined = [...archive, ...playableGames];
 
   const game = combined.find(g => String(g.id) === String(req.params.id));
   if (!game) return res.status(404).json({ error: "Game not found" });
@@ -326,8 +312,9 @@ app.post("/api/opening/guess", async (req, res) => {
     game = getTodaysOpening();
   } else if (mode === "playable") {
     await ensureYesterdaysOpeningArchived();
-    const archive = await readOpeningArchive();
-    const combined = [...playableOpenings, ...archive];
+   const archive = await getArchivedOpeningGames();
+const combined = [...archive, ...playableOpenings];
+
     game = combined.find(g => String(g.id) === String(gameId));
   } else {
     return res.status(400).json({ error: "Invalid mode" });
@@ -359,8 +346,9 @@ app.post("/api/guess", async (req, res) => {
   } else if (mode === "playable") {
     // Include archived dailies in playable guessing
     await ensureYesterdaysDailyArchived();
-    const archive = await readArchive();
-    const combined = [...playableGames, ...archive];
+    const archive = await getArchivedFrameGames();
+const combined = [...archive, ...playableGames];
+
     game = combined.find(g => String(g.id) === String(gameId));
   } else {
     return res.status(400).json({ error: "Invalid mode" });
