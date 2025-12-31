@@ -361,7 +361,13 @@ revealStages = data.revealStages;
 maxGuesses = revealStages.length - 1;
 
 const stateKey = (currentMode === "daily") ? currentFrameId : currentGameId;
-const saved = getGameState(currentMode, stateKey);
+let saved = getGameState(currentMode, stateKey);
+
+// If playable has no save, fall back to daily save (same id)
+if (!saved && currentMode === "playable") {
+  saved = getGameState("daily", currentGameId);
+}
+
 
 const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
 const stage = revealStages[Math.min(revealIndex, revealStages.length - 1)];
@@ -694,15 +700,21 @@ function isOpeningDailyCompleted(dailyIdOrDayKey) {
   return !!(a && a.ended);
 }
 
-// PLAYABLE checks are simple:
 function isFramePlayableCompleted(id) {
-  const st = getGameState("playable", id);
-  return !!(st && st.ended);
+  // Completed either as playable OR when it was the daily (same frameId)
+  const stPlayable = getGameState("playable", id);
+  if (stPlayable?.ended) return true;
+
+  const stDaily = getGameState("daily", id);
+  return !!(stDaily?.ended);
 }
 
 function isOpeningPlayableCompleted(id) {
-  const st = getGameState("opening_playable", id);
-  return !!(st && st.ended);
+  const stPlayable = getGameState("opening_playable", id);
+  if (stPlayable?.ended) return true;
+
+  const stDaily = getGameState("opening_daily", id);
+  return !!(stDaily?.ended);
 }
 
 
@@ -752,7 +764,12 @@ openingDayKey = data.dayKey; // ✅ store it
       openingAudio.load();
 
       const stateKey = (openingMode === "daily") ? openingClipId : openingGameId;
-      const saved = getGameState("opening_" + openingMode, stateKey);
+let saved = getGameState("opening_" + openingMode, stateKey);
+
+if (!saved && openingMode === "playable") {
+  saved = getGameState("opening_daily", openingGameId);
+}
+
 
       const revealIndex = saved ? (saved.revealIndex ?? 0) : 0;
       openingGuesses = saved ? (saved.guesses ?? 0) : 0;
