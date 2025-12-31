@@ -1,5 +1,34 @@
 export const dailyOpenings = [
-  
+    {
+    id: 5,
+    answer: "One Piece",
+    aliases: ["one piece", "op"],
+    audioUrl: "/openings/onepiece.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop11.jpg"
+  },
+  {
+    id: 6,
+    answer: "Bleach",
+    aliases: ["bleach"],
+    audioUrl: "/openings/bleach.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop12.jpg"
+  },
   {
     id: 7,
     answer: "Noragami",
@@ -244,6 +273,32 @@ export const playableOpenings = [
 
 export const dailyGames = [
   {
+    id: 500,
+    answer: "Gachiakuta",
+    aliases: ["gachiakuta", "gachia"],
+    imageUrl: "/images/frame15.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 600,
+    answer: "Hunter x Hunter",
+    aliases: ["hunter x hunter", "hxh", "hunter hunter"],
+    imageUrl: "/images/frame16.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
     id: 700,
     answer: "Demon Slayer",
     aliases: ["demon slayer", "ds"],
@@ -298,6 +353,7 @@ export const dailyGames = [
 ];
 
 export const playableGames = [
+  
    {
     id: 600,
     answer: "Hunter x Hunter",
