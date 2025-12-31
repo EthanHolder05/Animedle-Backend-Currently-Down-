@@ -1,65 +1,5 @@
 export const dailyOpenings = [
   {
-    id: 1,
-    answer: "Magi: The Labyrinth of Magic",
-    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
-    audioUrl: "/openings/magi.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop1.jpg"
-  },
-  {
-    id: 2,
-    answer: "Chainsaw Man",
-    aliases: ["cm", "chainsawman","chainsaw man"],
-    audioUrl: "/openings/cm.mp3",
-    stages: [
-      { start: 1, end: 2 },
-      { start: 1, end: 3 },
-      { start: 1, end: 6 },
-      { start: 1, end: 10 },
-      { start: 1, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop3.jpg"
-  },
-  {
-    id: 3,
-    answer: "Blue Lock",
-    aliases: ["blue lock", "bl"],
-    audioUrl: "/openings/bluelock.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop9.jpg"
-  },
-  {
-    id: 4,
-    answer: "Oshi No Ko",
-    aliases: ["oshi no ko", "oshi noko", "oshinoko"],
-    audioUrl: "/openings/oshinoko.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop10.jpg"
-  },
-  {
     id: 5,
     answer: "One Piece",
     aliases: ["one piece", "op"],
@@ -153,6 +93,66 @@ export const dailyOpenings = [
 
 export const playableOpenings = [
   {
+    id: 4,
+    answer: "Oshi No Ko",
+    aliases: ["oshi no ko", "oshi noko", "oshinoko"],
+    audioUrl: "/openings/oshinoko.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop10.jpg"
+  },
+  {
+    id: 3,
+    answer: "Blue Lock",
+    aliases: ["blue lock", "bl"],
+    audioUrl: "/openings/bluelock.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop9.jpg"
+  },
+{
+    id: 2,
+    answer: "Chainsaw Man",
+    aliases: ["cm", "chainsawman","chainsaw man"],
+    audioUrl: "/openings/cm.mp3",
+    stages: [
+      { start: 1, end: 2 },
+      { start: 1, end: 3 },
+      { start: 1, end: 6 },
+      { start: 1, end: 10 },
+      { start: 1, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop3.jpg"
+  },
+  {
+  id: 1,
+    answer: "Magi: The Labyrinth of Magic",
+    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
+    audioUrl: "/openings/magi.mp3",
+    stages: [
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop1.jpg"
+  },
+  {
     id: 201,
     answer: "Jojo's Bizarre Adventure",
     aliases: ["jojo's bizarre adventure", "jojo", "jjba", "jojos", "jojo's"],
@@ -238,78 +238,11 @@ export const playableOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop8.jpg"
-  },
-  {
-    id: 207,
-    answer: "Magi: The Labyrinth of Magic",
-    aliases: ["Magi", "magi", "magi: the labyrinth of magic", "magi the labyrinth of magic"],
-    audioUrl: "/openings/magi.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop1.jpg"
   }
 ];
 
 
 export const dailyGames = [
-  {
-    id: 1,
-    answer: "Darling in the Franxx",
-    aliases: ["darling in the franxx", "ditf"],
-    imageUrl: "/images/frame1.jpg",
-    revealStages: [
-      [40, 40, 40, 40],  // bigger starting frame
-      [34, 34, 34, 34],
-      [22, 22, 22, 22],
-      [10, 10, 10, 10],
-      [0, 0, 0, 0]
-    ]
-  },
-  {
-    id: 3,
-    answer: " Solo Leveling",
-    aliases: ["solo leveling", "sl"],
-    imageUrl: "/images/frame13.jpg",
-    revealStages: [
-      [40, 40, 40, 40],  // bigger starting frame
-      [34, 34, 34, 34],
-      [22, 22, 22, 22],
-      [10, 10, 10, 10],
-      [0, 0, 0, 0]
-    ]
-  },
-  {
-    id: 2,
-    answer: "Violet Evergarden",
-    aliases: ["violet evergarden", "ve"],
-    imageUrl: "/images/frame5.jpg",
-    revealStages: [
-      [40, 40, 40, 40],  // bigger starting frame
-      [34, 34, 34, 34],
-      [22, 22, 22, 22],
-      [10, 10, 10, 10],
-      [0, 0, 0, 0]
-    ]
-  },
-  {
-    id: 4,
-    answer: "Pokemon",
-    aliases: ["pokemon", "pkmn"],
-    imageUrl: "/images/frame14.jpg",
-    revealStages: [
-      [40, 40, 40, 40],  // bigger starting frame
-      [34, 34, 34, 34],
-      [22, 22, 22, 22],
-      [10, 10, 10, 10],
-      [0, 0, 0, 0]
-    ]
-  },
   {
     id: 5,
     answer: "Gachiakuta",
@@ -391,6 +324,58 @@ export const dailyGames = [
 ];
 
 export const playableGames = [
+   {
+    id: 4,
+    answer: "Pokemon",
+    aliases: ["pokemon", "pkmn"],
+    imageUrl: "/images/frame14.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 3,
+    answer: " Solo Leveling",
+    aliases: ["solo leveling", "sl"],
+    imageUrl: "/images/frame13.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+    {
+    id: 2,
+    answer: "Violet Evergarden",
+    aliases: ["violet evergarden", "ve"],
+    imageUrl: "/images/frame5.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+    {
+    id: 1,
+    answer: "Darling in the Franxx",
+    aliases: ["darling in the franxx", "ditf"],
+    imageUrl: "/images/frame1.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
   {
     id: 101,
     answer: "Jojo's Bizarre Adventure",
