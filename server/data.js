@@ -87,6 +87,21 @@ export const dailyOpenings = [
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop16.jpg"
+  },
+  {
+    id: 11,
+    answer: "Tokyo Ghoul",
+    aliases: ["tokyo ghoul", "tg"],
+    audioUrl: "/openings/tokyoghoul.mp3",
+    stages: [
+      { start: 0, end: 0.5 },
+      { start: 0, end: 2 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
+    ],
+    // optional thumbnail shown in playable list (recommended)
+    imageUrl: "/images/animeop17.jpg"
   }
 ];
 
@@ -341,6 +356,19 @@ export const dailyGames = [
     id: 1000,
     answer: "Spy x Family",
     aliases: ["spy x family", "sxf", "spy family"],
+    imageUrl: "/images/frame20.jpg",
+    revealStages: [
+      [40, 40, 40, 40],  // bigger starting frame
+      [34, 34, 34, 34],
+      [22, 22, 22, 22],
+      [10, 10, 10, 10],
+      [0, 0, 0, 0]
+    ]
+  },
+  {
+    id: 1001,
+    answer: "One Punch Man",
+    aliases: ["one punch man", "opm", "one punch"],
     imageUrl: "/images/frame20.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
