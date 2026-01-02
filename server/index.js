@@ -320,8 +320,15 @@ app.post("/api/opening/guess", async (req, res) => {
   let game;
 
   if (mode === "daily") {
-    game = getTodaysOpening();
-  } else if (mode === "playable") {
+  await ensureArchivedUpToYesterday_Openings();
+  const dayKey = tzDayKeyNow();
+
+  game = await getOrCreateDaily(
+    "archived_openings",
+    dayKey,
+    (k) => gameForDayKey(k, dailyOpenings)
+  );
+} else if (mode === "playable") {
   await ensureArchivedUpToYesterday_Openings();
 
   const key = String(gameId);
@@ -466,8 +473,15 @@ app.post("/api/guess", async (req, res) => {
   let game;
 
   if (mode === "daily") {
-    game = getTodaysGame();
-  } else if (mode === "playable") {
+  await ensureArchivedUpToYesterday_Frames();
+  const dayKey = tzDayKeyNow();
+
+  game = await getOrCreateDaily(
+    "archived_frames",
+    dayKey,
+    (k) => gameForDayKey(k, dailyGames)
+  );
+} else if (mode === "playable") {
   await ensureArchivedUpToYesterday_Frames();
 
   const key = String(gameId);
