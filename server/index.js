@@ -37,6 +37,25 @@ function baseUrl(req) {
   const proto = req.get("x-forwarded-proto") || req.protocol;
   return `${proto}://${req.get("host")}`;
 }
+async function getOrCreateDaily(table, dayKey, computeGame) {
+  // Try fetch
+  const { rows } = await pool.query(
+    `SELECT game FROM ${table} WHERE day_key = $1 LIMIT 1`,
+    [dayKey]
+  );
+  if (rows.length) return rows[0].game;
+
+  // Compute once + store
+  const game = computeGame(dayKey);
+  await archiveByDayKey(table, dayKey, game);
+
+  // Read back (in case of race)
+  const { rows: rows2 } = await pool.query(
+    `SELECT game FROM ${table} WHERE day_key = $1 LIMIT 1`,
+    [dayKey]
+  );
+  return rows2[0]?.game ?? game;
+}
 
 /***********************
  * Time helpers
@@ -190,7 +209,12 @@ async function ensureArchivedUpToYesterday_Openings() {
 app.get("/api/opening/daily", async (req, res) => {
   await ensureArchivedUpToYesterday_Openings();
 
-  const game = getTodaysOpening();
+const dayKey = tzDayKeyNow();
+const game = await getOrCreateDaily(
+  "archived_openings",
+  dayKey,
+  (k) => gameForDayKey(k, dailyOpenings)
+);
 
   res.json({
     clipId: game.id,
@@ -333,7 +357,12 @@ app.post("/api/opening/guess", async (req, res) => {
 app.get("/api/game/daily", async (req, res) => {
   await ensureArchivedUpToYesterday_Frames();
 
-  const game = getTodaysGame();
+const dayKey = tzDayKeyNow();
+const game = await getOrCreateDaily(
+  "archived_frames",
+  dayKey,
+  (k) => gameForDayKey(k, dailyGames)
+);
   res.json({
     frameId: game.id,
     dayKey: tzDayKeyNow(),
