@@ -3,14 +3,17 @@
  ***********************/
 
 const RESET_VERSION_KEY = "animedle_reset_version";
-const RESET_VERSION = 3; // bump this to reset again later
+const RESET_VERSION = 4; // bump whenever you change state shape / daily logic
 
 (function oneTimeReset(){
   const seen = Number(localStorage.getItem(RESET_VERSION_KEY) || "0");
   if (seen >= RESET_VERSION) return;
 
-  localStorage.removeItem("anime_dle_state_v1"); // old broken data
-  localStorage.removeItem("anime_dle_state_v2"); // if you used it briefly
+  // wipe current state store
+  localStorage.removeItem("anime_dle_state_v2");
+
+  // wipe legacy stores (safe)
+  localStorage.removeItem("anime_dle_state_v1");
 
   localStorage.setItem(RESET_VERSION_KEY, String(RESET_VERSION));
 })();
