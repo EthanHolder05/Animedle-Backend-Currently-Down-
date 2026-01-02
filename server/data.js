@@ -62,21 +62,6 @@ export const dailyOpenings = [
 ];
 
 export const playableOpenings = [
-  {
-    id: 6,
-    answer: "Bleach",
-    aliases: ["bleach"],
-    audioUrl: "/openings/bleach.mp3",
-    stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
-    ],
-    // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop12.jpg"
-  },
     {
     id: 5,
     answer: "One Piece",
@@ -298,20 +283,6 @@ export const dailyGames = [
 ];
 
 export const playableGames = [
-  
-   {
-    id: 600,
-    answer: "Hunter x Hunter",
-    aliases: ["hunter x hunter", "hxh", "hunter hunter"],
-    imageUrl: "/images/frame16.jpg",
-    revealStages: [
-      [40, 40, 40, 40],  // bigger starting frame
-      [34, 34, 34, 34],
-      [22, 22, 22, 22],
-      [10, 10, 10, 10],
-      [0, 0, 0, 0]
-    ]
-  },
   {
     id: 500,
     answer: "Gachiakuta",
