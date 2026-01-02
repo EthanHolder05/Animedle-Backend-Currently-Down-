@@ -3,7 +3,7 @@
  ***********************/
 
 const RESET_VERSION_KEY = "animedle_reset_version";
-const RESET_VERSION = 2; // bump this to reset again later
+const RESET_VERSION = 3; // bump this to reset again later
 
 (function oneTimeReset(){
   const seen = Number(localStorage.getItem(RESET_VERSION_KEY) || "0");
