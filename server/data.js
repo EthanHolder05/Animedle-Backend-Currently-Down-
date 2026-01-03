@@ -271,7 +271,7 @@ export const dailyGames = [
     id: 1001,
     answer: "One Punch Man",
     aliases: ["one punch man", "opm", "one punch"],
-    imageUrl: "/images/frame20.jpg",
+    imageUrl: "/images/frame21.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
