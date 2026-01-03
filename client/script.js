@@ -3,7 +3,7 @@
  ***********************/
 
 const RESET_VERSION_KEY = "animedle_reset_version";
-const RESET_VERSION = 4; // bump whenever you change state shape / daily logic
+const RESET_VERSION = 5; // bump whenever you change state shape / daily logic
 
 (function oneTimeReset(){
   const seen = Number(localStorage.getItem(RESET_VERSION_KEY) || "0");
