@@ -1,18 +1,18 @@
 export const dailyOpenings = [
     {
     id: 5,
-    answer: "One Piece",
-    aliases: ["one piece", "op"],
-    audioUrl: "/openings/onepiece.mp3",
+    answer: "Jojo's Bizarre Adventure",
+    aliases: ["jojo's bizarre adventure", "jojo", "jba", "jjba", "jojos", "jojo's"],
+    audioUrl: "/openings/jojop4.mp3",
     stages: [
-      { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
+      { start: 40, end: 41 },
+      { start: 40, end: 43 },
+      { start: 40, end: 48 },
+      { start: 40, end: 54 },
+      { start: 40, end: 60 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop11.jpg"
+    imageUrl: "/images/animeop18.jpg"
   },
   {
     id: 6,
@@ -230,9 +230,9 @@ export const playableOpenings = [
 export const dailyGames = [
   {
     id: 500,
-    answer: "Gachiakuta",
-    aliases: ["gachiakuta", "gachia"],
-    imageUrl: "/images/frame15.jpg",
+    answer: "Fate/stay night: Unlimited Blade Works",
+    aliases: ["fate/stay night: unlimited blade works", "fate", "unlimited blade works"],
+    imageUrl: "/images/frame22.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
