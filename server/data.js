@@ -16,9 +16,9 @@ export const dailyOpenings = [
   },
   {
     id: 6,
-    answer: "Bleach",
-    aliases: ["bleach"],
-    audioUrl: "/openings/bleach.mp3",
+    answer: "No Game No Life",
+    aliases: ["no game no life", "ngnl"],
+    audioUrl: "/openings/ngnl.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -27,7 +27,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop12.jpg"
+    imageUrl: "/images/animeop19.jpg"
   },
   {
     id: 10,
@@ -243,9 +243,9 @@ export const dailyGames = [
   },
   {
     id: 600,
-    answer: "Hunter x Hunter",
-    aliases: ["hunter x hunter", "hxh", "hunter hunter"],
-    imageUrl: "/images/frame16.jpg",
+    answer: "That Time I Got Reincarnated as a Slime",
+    aliases: ["that time i got reincarnated as a slime", "totori", "ttr", "slime", "reincarnated as a slime"],
+    imageUrl: "/images/frame23.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
