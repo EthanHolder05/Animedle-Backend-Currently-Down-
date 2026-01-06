@@ -1,9 +1,9 @@
 export const dailyOpenings = [
     {
     id: 5,
-    answer: "Jojo's Bizarre Adventure",
-    aliases: ["jojo's bizarre adventure", "jojo", "jba", "jjba", "jojos", "jojo's"],
-    audioUrl: "/openings/jojop4.mp3",
+    answer: "Fairy Tail",
+    aliases: ["fairy tail", "ft"],
+    audioUrl: "/openings/ft.mp3",
     stages: [
       { start: 40, end: 41 },
       { start: 40, end: 43 },
@@ -12,7 +12,7 @@ export const dailyOpenings = [
       { start: 40, end: 60 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop18.jpg"
+    imageUrl: "/images/animeop22.jpg"
   },
   {
     id: 6,
@@ -31,9 +31,9 @@ export const dailyOpenings = [
   },
   {
     id: 10,
-    answer: "Sword Art Online",
-    aliases: ["sword art online", "sao"],
-    audioUrl: "/openings/swordartonline.mp3",
+    answer: "Blend S",
+    aliases: ["blend s", "bs"],
+    audioUrl: "/openings/blends.mp3",
     stages: [
       { start: 1, end: 2 },
       { start: 1, end: 3 },
@@ -42,13 +42,13 @@ export const dailyOpenings = [
       { start: 1, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop16.jpg"
+    imageUrl: "/images/animeop20.jpg"
   },
   {
     id: 11,
-    answer: "Tokyo Ghoul",
-    aliases: ["tokyo ghoul", "tg"],
-    audioUrl: "/openings/tokyoghoul.mp3",
+    answer: "Attack on Titan",
+    aliases: ["attack on titan", "aot"],
+    audioUrl: "/openings/aot.mp3",
     stages: [
       { start: 0, end: 0.5 },
       { start: 0, end: 2 },
@@ -57,7 +57,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop17.jpg"
+    imageUrl: "/images/animeop21.jpg"
   }
 ];
 
@@ -230,9 +230,9 @@ export const playableOpenings = [
 export const dailyGames = [
   {
     id: 500,
-    answer: "Fate/stay night: Unlimited Blade Works",
-    aliases: ["fate/stay night: unlimited blade works", "fate", "unlimited blade works"],
-    imageUrl: "/images/frame22.jpg",
+    answer: "Kaiju No. 8",
+    aliases: ["kaiju no. 8", "kaiju", "kaiju no 8", "kaiju number 8", "kaiju no eight"],
+    imageUrl: "/images/frame26.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -256,9 +256,9 @@ export const dailyGames = [
   },
   {
     id: 1000,
-    answer: "Spy x Family",
-    aliases: ["spy x family", "sxf", "spy family"],
-    imageUrl: "/images/frame20.jpg",
+    answer: "Chainsaw Man",
+    aliases: ["chainsaw man", "chainsaw"],
+    imageUrl: "/images/frame24.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -269,9 +269,9 @@ export const dailyGames = [
   },
   {
     id: 1001,
-    answer: "One Punch Man",
-    aliases: ["one punch man", "opm", "one punch"],
-    imageUrl: "/images/frame21.jpg",
+    answer: "Attack on Titan",
+    aliases: ["attack on titan", "aot"],
+    imageUrl: "/images/frame25.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
