@@ -5,20 +5,20 @@ export const dailyOpenings = [
     aliases: ["fairy tail", "ft"],
     audioUrl: "/openings/ft.mp3",
     stages: [
-      { start: 40, end: 41 },
-      { start: 40, end: 43 },
-      { start: 40, end: 48 },
-      { start: 40, end: 54 },
-      { start: 40, end: 60 }
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop22.jpg"
   },
   {
     id: 6,
-    answer: "No Game No Life",
-    aliases: ["no game no life", "ngnl"],
-    audioUrl: "/openings/ngnl.mp3",
+    answer: "Overlord",
+    aliases: ["overlord", "ol"],
+    audioUrl: "/openings/overlord.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -27,7 +27,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop19.jpg"
+    imageUrl: "/images/animeop23.jpg"
   },
   {
     id: 10,
@@ -35,11 +35,11 @@ export const dailyOpenings = [
     aliases: ["blend s", "bs"],
     audioUrl: "/openings/blends.mp3",
     stages: [
-      { start: 1, end: 2 },
-      { start: 1, end: 3 },
-      { start: 1, end: 6 },
-      { start: 1, end: 10 },
-      { start: 1, end: 15 }
+     { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
     imageUrl: "/images/animeop20.jpg"
@@ -50,8 +50,8 @@ export const dailyOpenings = [
     aliases: ["attack on titan", "aot"],
     audioUrl: "/openings/aot.mp3",
     stages: [
-      { start: 0, end: 0.5 },
-      { start: 0, end: 2 },
+      { start: 0, end: 1 },
+      { start: 0, end: 3 },
       { start: 0, end: 6 },
       { start: 0, end: 10 },
       { start: 0, end: 15 }
@@ -243,9 +243,9 @@ export const dailyGames = [
   },
   {
     id: 600,
-    answer: "That Time I Got Reincarnated as a Slime",
-    aliases: ["that time i got reincarnated as a slime", "totori", "ttr", "slime", "reincarnated as a slime"],
-    imageUrl: "/images/frame23.jpg",
+    answer: "Gurren Lagann",
+    aliases: ["gurren lagann", "gurren", "lagann", "gl", "guren lagan", "guren lagann"],
+    imageUrl: "/images/frame27.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
