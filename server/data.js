@@ -31,18 +31,18 @@ export const dailyOpenings = [
   },
   {
     id: 10,
-    answer: "Blend S",
-    aliases: ["blend s", "bs"],
-    audioUrl: "/openings/blends.mp3",
+    answer: "Akame ga Kill",
+    aliases: ["akame ga kill", "akame"],
+    audioUrl: "/openings/akame.mp3",
     stages: [
-     { start: 0, end: 1 },
-      { start: 0, end: 3 },
-      { start: 0, end: 6 },
-      { start: 0, end: 10 },
-      { start: 0, end: 15 }
+     { start: 1, end: 2 },
+      { start: 1, end: 5 },
+      { start: 1, end: 9 },
+      { start: 1, end: 15 },
+      { start: 1, end: 20 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop20.jpg"
+    imageUrl: "/images/animeop24.jpg"
   },
   {
     id: 11,
@@ -256,9 +256,9 @@ export const dailyGames = [
   },
   {
     id: 1000,
-    answer: "Chainsaw Man",
-    aliases: ["chainsaw man", "chainsaw"],
-    imageUrl: "/images/frame24.jpg",
+    answer: "Trigun",
+    aliases: ["trigun", "trigun stampede"],
+    imageUrl: "/images/frame28.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
