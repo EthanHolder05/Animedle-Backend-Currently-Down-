@@ -46,9 +46,9 @@ export const dailyOpenings = [
   },
   {
     id: 11,
-    answer: "Attack on Titan",
-    aliases: ["attack on titan", "aot"],
-    audioUrl: "/openings/aot.mp3",
+    answer: "Demon Slayer",
+    aliases: ["demon slayer", "ds"],
+    audioUrl: "/openings/demonslayer.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -57,7 +57,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop21.jpg"
+    imageUrl: "/images/animeop25.jpg"
   }
 ];
 
@@ -269,9 +269,9 @@ export const dailyGames = [
   },
   {
     id: 1001,
-    answer: "Attack on Titan",
-    aliases: ["attack on titan", "aot"],
-    imageUrl: "/images/frame25.jpg",
+    answer: "High-Rise Invasion",
+    aliases: ["high rise invasion", "high-rise invasion", "hri", "highrise invasion"],
+    imageUrl: "/images/frame29.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
