@@ -16,9 +16,9 @@ export const dailyOpenings = [
   },
   {
     id: 6,
-    answer: "Overlord",
-    aliases: ["overlord", "ol"],
-    audioUrl: "/openings/overlord.mp3",
+    answer: "Death Note",
+    aliases: ["death note", "dn"],
+    audioUrl: "/openings/deathnote.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -27,7 +27,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop23.jpg"
+    imageUrl: "/images/animeop27.jpg"
   },
   {
     id: 10,
@@ -243,9 +243,9 @@ export const dailyGames = [
   },
   {
     id: 600,
-    answer: "Gurren Lagann",
-    aliases: ["gurren lagann", "gurren", "lagann", "gl", "guren lagan", "guren lagann"],
-    imageUrl: "/images/frame27.jpg",
+    answer: "Sentenced to Be a Hero",
+    aliases: ["sentenced to be a hero", "stbah", "sentenced to be hero"],
+    imageUrl: "/images/frame31.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
