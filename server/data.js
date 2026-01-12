@@ -1,9 +1,9 @@
 export const dailyOpenings = [
     {
     id: 5,
-    answer: "Fairy Tail",
-    aliases: ["fairy tail", "ft"],
-    audioUrl: "/openings/ft.mp3",
+    answer: "Your Lie in April",
+    aliases: ["ylia", "your lie in april"],
+    audioUrl: "/openings/april.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -12,7 +12,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop22.jpg"
+    imageUrl: "/images/animeop26.jpg"
   },
   {
     id: 6,
@@ -230,9 +230,9 @@ export const playableOpenings = [
 export const dailyGames = [
   {
     id: 500,
-    answer: "Kaiju No. 8",
-    aliases: ["kaiju no. 8", "kaiju", "kaiju no 8", "kaiju number 8", "kaiju no eight"],
-    imageUrl: "/images/frame26.jpg",
+    answer: "Hell's Paradise",
+    aliases: ["hells paradise", "hell's paradise", "hp"],
+    imageUrl: "/images/frame30.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
