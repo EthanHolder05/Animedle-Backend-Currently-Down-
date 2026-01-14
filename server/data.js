@@ -1,9 +1,9 @@
 export const dailyOpenings = [
     {
     id: 5,
-    answer: "Your Lie in April",
-    aliases: ["ylia", "your lie in april"],
-    audioUrl: "/openings/april.mp3",
+    answer: "Dandadan",
+    aliases: ["dandadan", "dandadan"],
+    audioUrl: "/openings/dandadan.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -12,7 +12,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop26.jpg"
+    imageUrl: "/images/animeop30.jpg"
   },
   {
     id: 6,
@@ -31,24 +31,24 @@ export const dailyOpenings = [
   },
   {
     id: 10,
-    answer: "Akame ga Kill",
-    aliases: ["akame ga kill", "akame"],
-    audioUrl: "/openings/akame.mp3",
+    answer: "Mirai Nikki",
+    aliases: ["mirai nikki", "mirai", "future diary"],
+    audioUrl: "/openings/mirainikki.mp3",
     stages: [
-     { start: 1, end: 2 },
-      { start: 1, end: 5 },
-      { start: 1, end: 9 },
-      { start: 1, end: 15 },
-      { start: 1, end: 20 }
+    { start: 0, end: 1 },
+      { start: 0, end: 3 },
+      { start: 0, end: 6 },
+      { start: 0, end: 10 },
+      { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop24.jpg"
+    imageUrl: "/images/animeop28.jpg"
   },
   {
     id: 11,
-    answer: "Demon Slayer",
-    aliases: ["demon slayer", "ds"],
-    audioUrl: "/openings/demonslayer.mp3",
+    answer: "Fullmetal Alchemist Brotherhood",
+    aliases: ["fullmetal alchemist", "fmab", "fullmetal alchemist brotherhood"],
+    audioUrl: "/openings/fmab.mp3",
     stages: [
       { start: 0, end: 1 },
       { start: 0, end: 3 },
@@ -57,7 +57,7 @@ export const dailyOpenings = [
       { start: 0, end: 15 }
     ],
     // optional thumbnail shown in playable list (recommended)
-    imageUrl: "/images/animeop25.jpg"
+    imageUrl: "/images/animeop29.jpg"
   }
 ];
 
@@ -230,9 +230,9 @@ export const playableOpenings = [
 export const dailyGames = [
   {
     id: 500,
-    answer: "Hell's Paradise",
-    aliases: ["hells paradise", "hell's paradise", "hp"],
-    imageUrl: "/images/frame30.jpg",
+    answer: "Frieren: Beyond Journey's End",
+    aliases: ["Frieren", "frieren", "frieren: beyond journey's end"],
+    imageUrl: "/images/frame34.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -256,9 +256,9 @@ export const dailyGames = [
   },
   {
     id: 1000,
-    answer: "Trigun",
-    aliases: ["trigun", "trigun stampede"],
-    imageUrl: "/images/frame28.jpg",
+    answer: "Bleach",
+    aliases: ["bleach"],
+    imageUrl: "/images/frame32.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
@@ -269,9 +269,9 @@ export const dailyGames = [
   },
   {
     id: 1001,
-    answer: "High-Rise Invasion",
-    aliases: ["high rise invasion", "high-rise invasion", "hri", "highrise invasion"],
-    imageUrl: "/images/frame29.jpg",
+    answer: "Soul Eater",
+    aliases: ["soul eater", "se"],
+    imageUrl: "/images/frame33.jpg",
     revealStages: [
       [40, 40, 40, 40],  // bigger starting frame
       [34, 34, 34, 34],
