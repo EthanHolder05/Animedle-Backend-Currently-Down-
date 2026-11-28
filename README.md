@@ -1,126 +1,112 @@
-Animedle
+# Animedle
 
-Animedle is a browser-based anime guessing game inspired by Wordle. Players identify anime series using visual and audio clues across multiple game modes.
+**Animedle** is a web-based anime guessing game inspired by Wordle, where players identify anime series through visual and audio clues. The application features multiple game modes, daily challenges, and an interactive guessing experience.
 
-Live Website: https://animehubdle.com
+**Live Application:** [https://animehubdle.com](https://animehubdle.com)
 
-Features
+## Overview
 
-Anime by Frame: Identify an anime series using screenshots from the show.
+Animedle combines anime trivia with the mechanics of daily guessing games. Players can test their knowledge across different game modes, each offering a unique approach to identifying anime series.
 
-Anime Opening: Identify an anime using its opening sequence.
+## Features
 
-Daily rotating challenges.
+### Game Modes
 
-Additional playable games.
+- **Anime by Frame:** Identify an anime series using screenshots from individual episodes. Images are progressively revealed to provide visual clues.
+- **Anime Opening:** Identify an anime series using its opening sequence.
 
-Interactive guessing system.
+### Gameplay
 
-Persistent game state using browser local storage.
+- Daily challenges with date-based game rotation.
+- Additional playable games beyond the daily challenge.
+- Interactive guess submission and validation.
+- Dynamic image rendering and cropping.
+- Persistent game state through browser local storage.
 
-Technologies
+## Technology Stack
 
-HTML5
+| Technology | Implementation |
+|---|---|
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive interface |
+| JavaScript | Frontend functionality and game logic |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| Local Storage | Client-side state persistence |
+| Vercel | Frontend deployment |
+| Render | Backend deployment |
 
-CSS3
+## Application Architecture
 
-JavaScript
+Animedle follows a client-server architecture, separating the frontend interface from backend game functionality.
 
-Node.js
+**Frontend**
+- Renders the application interface and game modes.
+- Manages user interactions and guess submissions.
+- Displays visual and audio-based anime clues.
+- Maintains player progress and game state.
 
-Express.js
+**Backend**
+- Provides REST API endpoints through Express.js.
+- Manages daily game selection and playable game retrieval.
+- Processes incoming guess requests.
+- Supports date-based rotation of daily challenges.
 
-REST APIs
+## API Reference
 
-Local Storage
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/game/daily` | Retrieves the current daily challenge. |
+| GET | `/api/game/playable` | Retrieves available playable games. |
+| GET | `/api/game/playable/:id` | Retrieves a specific playable game by ID. |
+| POST | `/api/guess` | Processes a submitted guess. |
 
-Architecture
+## Local Development
 
-Animedle uses a client-server architecture.
+### Requirements
 
-Frontend
+- Node.js
+- npm
 
-Renders the user interface and game modes.
-
-Handles user input and guessing mechanics.
-
-Displays anime images and opening sequences.
-
-Manages client-side game state.
-
-Backend
-
-Built with Node.js and Express.
-
-Provides API endpoints for retrieving game data.
-
-Handles daily game selection and playable game requests.
-
-Processes guess submissions.
-
-API Endpoints
-
-Method
-
-Endpoint
-
-Description
-
-GET
-
-/api/game/daily
-
-Retrieves the daily game.
-
-GET
-
-/api/game/playable
-
-Retrieves available playable games.
-
-GET
-
-/api/game/playable/:id
-
-Retrieves a specific playable game.
-
-POST
-
-/api/guess
-
-Processes a submitted guess.
-
-Installation
-
-Prerequisites
-
-Node.js
-
-npm
-
-Setup
+### Installation
 
 Clone the repository:
 
+```bash
 git clone https://github.com/YOUR-USERNAME/animedle.git
 cd animedle
+```
 
-Install dependencies:
+Install project dependencies:
 
+```bash
 npm install
+```
 
-Start the backend server using the configured npm start script.
+Start the backend server using the start script configured in `package.json`.
 
-The backend defaults to port 3000, unless overridden by the PORT environment variable.
+The backend uses port `3000` by default and supports configuration through the `PORT` environment variable.
 
-Configure the frontend API connection to point to the local backend.
+Configure the frontend to communicate with your local backend instance.
 
-Deployment
+## Deployment
 
-Frontend: Vercel
+The application is deployed using separate hosting services for the frontend and backend.
 
-Backend: Render
+- **Frontend:** Vercel
+- **Backend:** Render
 
-Development
+This separation allows the frontend application and backend API to be deployed and maintained independently.
 
-Animedle was developed as a full-stack web application, involving frontend development, backend API implementation, game logic, state management, and deployment.
+## Project Highlights
+
+Animedle demonstrates practical experience in:
+
+- Full-stack web application development.
+- REST API design and implementation.
+- Client-server communication.
+- Interactive frontend development.
+- Dynamic content rendering and image manipulation.
+- Client-side state management.
+- Date-based content selection.
+- Application deployment and hosting.
